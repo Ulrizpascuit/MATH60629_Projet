@@ -1,0 +1,40 @@
+[529_706_883/classiques] 236 s
+[529_706_883/volatilite] 3 s
+[529_706_883/lambda_temporel] 11 s
+[529_706_883/foret_grille] 909 s
+{
+ "ecart_max_classiques_vs_E0": {
+  "Naive": 0.0,
+  "Linear": 0.0,
+  "Stepwise": 0.0,
+  "Lasso": 0.0,
+  "Ridge": 0.0,
+  "Elastic_Net": 0.0,
+  "Random_Forest": 0.0,
+  "PCA": 0.0
+ },
+ "mixt": true,
+ "ecart_max_garch_vs_E0": 0.0,
+ "ecart_max_lambda_vs_E1_2": 0.0,
+ "schema_cv": true,
+ "ecart_max_foret_grille_vs_E1_3": 0.0,
+ "foret": true,
+ "volatilite": true,
+ "combinaison": true,
+ "reseaux_config": true,
+ "reseau_principal": true,
+ "reseau_h1": true,
+ "classifieur_config": true,
+ "filtre": true
+}
+[529_706_883/foret_reglee_25_3] 1075 s
+[529_706_883/ridge_panel] 1 s
+[529_706_883/reseaux_grille] 818 s
+[529_706_883/reseaux] 97 s
+[529_706_883/classifieur_grille] 329 s
+[529_706_883/classifieur] 156 s
+[529_706_883/reseaux_15] 55 s
+[529_706_883/reseaux_par_devise_mlp_mse_33] 48 s
+[529_706_883/reseaux_par_devise_mlp_mse_15] 50 s
+[529_706_883/reseaux_par_devise_gru_mse_33] 26 s
+[529_706_883/reseaux_par_devise_gru_mse_15] 29 s

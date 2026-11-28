@@ -1,0 +1,98 @@
+{
+ "ecart_max_classiques_vs_E0": {
+  "Naive": 0.0,
+  "Linear": 0.0,
+  "Stepwise": 0.0,
+  "Lasso": 0.0,
+  "Ridge": 0.0,
+  "Elastic_Net": 0.0,
+  "Random_Forest": 0.0,
+  "PCA": 0.0
+ },
+ "mixt": {
+  "module": {
+   "EURUSD": "Ridge",
+   "GBPUSD": "Lasso",
+   "CADUSD": "Lasso",
+   "CHFUSD": "Linear",
+   "JPYUSD": "Stepwise"
+  },
+  "ancien_projet": {
+   "EURUSD": "Ridge",
+   "GBPUSD": "Lasso",
+   "CADUSD": "Lasso",
+   "CHFUSD": "Linear",
+   "JPYUSD": "Stepwise"
+  },
+  "identique": true
+ },
+ "ecart_max_garch_vs_E0": 0.0,
+ "ecart_max_lambda_vs_E1_2": 0.0,
+ "schema_cv": {
+  "module": "aleatoire",
+  "etape_1_2": "aleatoire",
+  "identique": true
+ },
+ "ecart_max_foret_grille_vs_E1_3": 0.0,
+ "foret": {
+  "module": [
+   25,
+   3
+  ],
+  "etape_1_3": [
+   25,
+   3
+  ],
+  "identique": true
+ },
+ "volatilite": {
+  "module": "HAR",
+  "etape_2": "HAR",
+  "identique": true
+ },
+ "combinaison": {
+  "module": "Moyenne",
+  "etape_4": "Moyenne",
+  "identique": true,
+  "r2": {
+   "MIXT": 0.021100566285945456,
+   "Stacking": 0.02276518524056892,
+   "Moyenne": 0.026760077236369174
+  }
+ },
+ "reseaux_config": {
+  "identique": true
+ },
+ "reseau_principal": {
+  "module": "mlp_mse",
+  "section_2": "mlp_mse",
+  "identique": true,
+  "ic": {
+   "mlp_mse": 0.011299435028248582,
+   "mlp_rank": 0.011016949152542373,
+   "gru_mse": -0.0175141242937853,
+   "gru_rank": 0.001129943502824861
+  }
+ },
+ "reseau_h1": {
+  "module": "mlp_mse",
+  "amendement_A4": "mlp_mse",
+  "identique": true
+ },
+ "classifieur_config": {
+  "identique": true
+ },
+ "filtre": {
+  "module": "ens_k1.0",
+  "section_2": "ens_k1.0",
+  "identique": true,
+  "gain": {
+   "mlp_k0.5": 0.006718380388426204,
+   "gru_k0.5": 0.007409306193268961,
+   "ens_k0.5": 0.007550637172019425,
+   "mlp_k1.0": 0.020490547303458007,
+   "gru_k1.0": 0.02106475957533893,
+   "ens_k1.0": 0.022419509527537573
+  }
+ }
+}

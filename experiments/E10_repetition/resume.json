@@ -1,0 +1,21 @@
+{
+ "periodes": "529_706_883",
+ "h2": {
+  "QLIKE_HAR": 0.4336096744823572,
+  "QLIKE_GARCH": 0.4642280613360126,
+  "Stat_DM": -1.307931558553695,
+  "p_unilateral": 0.0963011349602154,
+  "retards": 4,
+  "H2_soutenue": false
+ },
+ "s3": {
+  "Sharpe": 0.3383872272861484,
+  "DSR": 0.09999407154108791,
+  "SR0_annualise": 0.9669078182565963,
+  "Placebo_p": 0.23057694230576942,
+  "Critere_S3": false,
+  "Note": "DSR de répétition : dispersion des Sharpe de cette répétition (A3, point 10)"
+ },
+ "garch_reestimations_echouees": 0,
+ "secondes": 2704
+}

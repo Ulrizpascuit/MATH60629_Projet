@@ -1426,6 +1426,72 @@ et 15 à 5 %. Ce repli ne concerne que les entrées du méta-classifieur dans le
 **Note technique :** `environment.json` ne garde que les étapes du dernier lancement
 (`controles`, `synthese`) ; l'étape `emd` a été lancée avant, avec les mêmes versions.
 
+**Phase 3 — Module partagé et répétition générale sur la validation ☑.** Code dans
+`Code/experiments/pipeline_final.py` (prévisions et règles de choix), `evaluation_finale.py` (tableau
+commun, H1 à H4, ablations, filtres, fiabilité) et `stats_communes.py` (statistiques, vérifiées contre
+des valeurs calculées à la main dans `tests/test_stats.py`). Script `e10_repetition.py`, résultats dans
+`experiments/E10_repetition/`. Les amendements A3 et A4 ont été écrits et commités avant tout résultat
+(commit 4c2451b). Durée : 45 minutes. Aucune semaine de test n'est lue.
+
+Plan de la répétition (A3) : toutes les règles de choix sont appliquées sur la 1re moitié de la
+validation (lignes 529 à 705) et tout est évalué sur la 2e moitié (lignes 706 à 882, 177 semaines),
+exactement comme le script final le fera avec toute la validation et le test.
+
+- **Vérification croisée (`verification.json`) réussie.** Le module reproduit à l'identique (écart
+  maximal 0) les prévisions des 8 méthodes d'origine et du GARCH (E0), les prévisions de λ par blocs et
+  *forward-chaining* (E1.2) et la grille de la forêt (E1.3). Appliquées à toute la validation, ses règles
+  retrouvent tous les choix de la section 2 du pré-enregistrement : MIXT par devise, plis aléatoires,
+  forêt (25, 3), HAR, moyenne, réglages des réseaux et du classifieur, réseau principal `mlp_mse`, réseau
+  de H1 `mlp_mse` (A4), filtre `ens_k1.0`.
+- **Choix sur la 1re moitié.** MIXT change pour 2 devises sur 5 (forêt pour GBP et JPY) et la
+  combinaison choisie est MIXT au lieu de la moyenne ; le reste est identique.
+- **Résultats sur la 2e moitié** (aucune hypothèse n'est soutenue) :
+
+  | Hypothèse | Résultat | Valeur p (Holm) |
+  |---|---|---|
+  | H1 (R²_OS) | MIXT −1,85 %, moyenne +2,38 %, forêt réglée −0,36 %, réseau `mlp_mse` +0,68 % | ≥ 0,62 |
+  | H2 (QLIKE) | HAR 0,434 contre GARCH 0,464 | 0,096 (unilatérale) |
+  | H3 (AUC du méta) | achats 0,514, ventes 0,518 (165 jambes) | 0,51 |
+  | H4 (IC classement − MSE) | MLP +0,014 (7/10 graines), GRU +0,031 (6/10) | 0,94 |
+  | S3 | Sharpe 0,34 ; DSR 0,10 (SR0 annualisé 0,97) ; placebo p = 0,23 | critère non atteint |
+
+  Escalier S0 → S3 : −0,34 → 0,09 → 0,15 → 0,34 (aucune marche significative). Effets moyens du plan
+  2³ : prévision +0,59 (p = 0,34), volatilité −0,18 (p = 0,065), filtre +0,20 (p = 0,48). Seul résultat
+  secondaire qui survit à Benjamini-Hochberg : HAR bat GARCH pour JPY (p_BH = 0,008).
+
+**Lecture :**
+1. **Ces chiffres testent le code, pas les hypothèses.** Les semaines 706 à 882 ont servi aux choix de
+   la section 2, donc elles ne sont pas indépendantes des choix finaux. Avec 177 semaines, la puissance
+   est encore plus faible qu'au test (phase 2).
+2. **Les règles de choix sont instables sur 177 semaines.** Sur la 2e moitié, la moyenne (choisie sur
+   toute la validation) fait mieux que MIXT (choisi sur la 1re moitié) : R²_OS +2,38 % contre −1,85 %.
+   Cela confirme l'étape E1.5 et justifie de choisir sur les 354 semaines de validation au test.
+3. **Couverture des deux filtres.** Les seuils du filtre non circulaire égalisent la part des jambes
+   gardées sur la 1re moitié, mais pas sur la 2e : achats, méta 36 % contre Ulrich 62 % (cible 42 %) ;
+   ventes, 78 % contre 96 % (cible 89 %). L'écart de Sharpe (+0,05, IC [−0,64 ; 0,68]) mélange donc la
+   qualité du tri et l'exposition. La comparaison propre est celle des AUC, qui ne dépend d'aucun seuil :
+   achats 0,514 contre 0,563 (p = 0,34), ventes 0,518 contre 0,513 (p = 0,97).
+4. **Fiabilité.** Les probabilités du méta-classifieur ne sont pas monotones (achats : le groupe le plus
+   haut, 0,63 en moyenne, gagne 42 % du temps). Celles d'Ulrich suivent la diagonale pour son propre
+   événement (Brier 0,158 et 0,090) ; les Brier ne se comparent pas entre les deux, car les événements
+   diffèrent.
+5. **Ridge en panel : IC négatif réel.** IC −0,058 (RidgeCV) et −0,089 (*forward-chaining*, t = −2,4)
+   alors que leur R²_OS est proche de 0. Ce code est nouveau et n'a pas de référence dans l'ancien
+   projet ; j'ai donc vérifié le signe avec un signal planté (0,3 × une variable + bruit) : IC +0,14 pour
+   les deux versions. Il n'y a pas d'erreur de signe ou d'alignement.
+6. **Ablation des réseaux.** Pour la perte MSE, un réseau par devise fait mieux qu'un réseau commun
+   (écart d'IC 0,052, t = 1,47) ; les autres effets sont nuls. Le MLP par devise n'est pas dégénéré :
+   l'écart-type de son IC entre graines est de 0,022.
+7. **La règle de trading compte.** Le réseau `mlp_mse` donne −0,12 « toujours investi » et +0,12 avec la
+   règle d'origine (rien si toutes les prévisions sont négatives). La règle est fixée dans le
+   pré-enregistrement ; il faudra le dire dans le rapport.
+8. **Contrôle de cohérence.** La chaîne réseau sans filtre et la chaîne MIXT + GARCH ont presque le même
+   Sharpe (0,153). J'ai vérifié que c'est une coïncidence : elles n'ont la même position longue que 33 %
+   du temps, et leurs rendements sont corrélés à 0,31.
+
+Aucune réestimation du GARCH n'a échoué. Le DSR de la répétition utilise la dispersion des Sharpe de la
+répétition (A3, point 10) : c'est une vérification du code, pas un résultat.
+
 ---
 
 ## 8. Registre des expériences
@@ -1449,6 +1515,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E7 | 7 | Paquet pour l'équipe : synthèse, 21 figures, 8 tableaux LaTeX | — | — (aucun calcul nouveau) | — | `docs/SYNTHESE_POUR_EQUIPE.md`, `docs/paquet_equipe/` |
 | E8 | 8 (phase 0.5) | Registre complet des essais : 29 essais d'Anis et de l'ancien projet, 84 d'Ulrich (études U1 à U3, conçues avant de voir le test) | — | déjà vu (aucune nouvelle évaluation) | N = 113 essais pour le Deflated Sharpe | `experiments/E8_registre/` |
 | E9 | 8 (phase 2) | Contrôles du pipeline : effet minimal détectable, vérification des réseaux, signal planté sur `macd` (0, 1, 2, 5 % ; 10 tirages) pour les 4 familles de H1 et le méta-classifieur | — | non (validation seulement) | aucun faux positif de H1 à 0 % ; détection à 5 % : MIXT 5/10, Moyenne 1/10, forêt 0/10, réseau 0/10 | `experiments/E9_controles/` |
+| E10 | 8 (phase 3) | Répétition générale du script final : choix sur la 1re moitié de la validation, évaluation sur la 2e (177 semaines) ; vérification croisée avec E0, E1.2, E1.3 et les choix de la section 2 | oui (1re moitié, règles de la section 2) | non (validation seulement) | vérification identique ; aucune hypothèse soutenue ; S3 : Sharpe 0,34, DSR 0,10, placebo p = 0,23 | `experiments/E10_repetition/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---
