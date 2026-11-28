@@ -379,3 +379,15 @@ avec leurs intervalles à 95 % (bootstrap par blocs de 8 semaines, sauf pour l'a
 **Deflated Sharpe avec les variantes (section 7) :** N = 121 plus le nombre de stratégies de variantes
 distinctes. Une variante dont les rendements sont identiques à ceux de la version de base n'est pas
 comptée. La variance des Sharpe inclut alors les variantes.
+
+### A7 — 28 novembre 2026 : écart apparié pour les taux décalés
+**Ce qui avait été calculé à ce moment :** les analyses de robustesse sur la validation (E11), dont la
+variante des taux décalés : le R²<sub>OS</sub> des 4 familles y baisse, mais les intervalles de chaque
+variante se recouvrent. Aucune semaine de test n'a été lue. Choix d'Anis.
+
+**Ajout :** pour l'analyse 7 seulement, l'écart R²<sub>OS</sub>(base) − R²<sub>OS</sub>(taux décalés) de
+chacune des 4 familles de H1, avec son intervalle à 95 % par bootstrap par blocs **apparié** (les mêmes
+semaines tirées pour les deux versions, blocs de 8 semaines, 2 000 tirages, graine 123). Le dénominateur
+du R²<sub>OS</sub> (somme des carrés des rendements) est commun aux deux versions dans chaque tirage.
+Cet écart est **descriptif** : il n'a ni valeur p, ni correction, ni critère de décision. Il mesure le
+risque de fuite relevé par l'audit (`docs/AUDIT_FUITES.md`).

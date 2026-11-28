@@ -40,3 +40,12 @@ def test_bruit_dix_pour_cent_de_l_ecart_type_initial(d):
     assert np.allclose(e.std(0) / d["pn"]["X"][:529].std(0, ddof=1), 0.10, atol=0.01)
     # même graine : même bruit
     assert np.array_equal(rb.donnees_bruitees(d)["pn"]["X"], dm["pn"]["X"])
+
+
+def test_ecart_r2_apparie_a_la_main():
+    # y = (1, 2), base f = (1, 1) : R² = 0,8 ; variante f = 0 : R² = 0 ; écart 0,8
+    y = np.array([[1.0], [2.0]])
+    r = rb.ecart_r2_apparie(y, np.array([[1.0], [1.0]]), np.zeros((2, 1)), np.array([[0, 1], [1, 1]]))
+    assert r["Ecart"] == pytest.approx(0.8)
+    # tirage (1, 1) : 1 − (1 + 1) / (4 + 4) = 0,75 pour la base, 0 pour la variante
+    assert (r["IC95_bas"], r["IC95_haut"]) == (pytest.approx(0.75, abs=0.002), pytest.approx(0.8, abs=0.002))

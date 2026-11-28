@@ -77,11 +77,12 @@ def controle_reseau(R):
 def lancer(R, h1, strategies_base, dest):
     t0 = time.time()
     controle = controle_reseau(R)
-    courbe, dsr = rb.robustesse(R, strategies_base)
+    courbe, dsr, ecart_taux = rb.robustesse(R, strategies_base)
     res = {"secondes": round(time.time() - t0), "deflated_sharpe": dsr,
            "ecarts_base_vs_evaluation": verifier_base(courbe, h1, strategies_base),
            "ecart_reseau_reentraine_5_devises": controle}
     courbe.to_csv(dest / "courbe_specification.csv", index=False)
+    ecart_taux.to_csv(dest / "ecart_taux_decales.csv", index=False)
     (dest / "resume.json").write_text(json.dumps(res, indent=1, ensure_ascii=False, default=float),
                                       encoding="utf-8")
     figure(courbe, dest)

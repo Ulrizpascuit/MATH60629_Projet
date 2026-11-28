@@ -182,10 +182,20 @@ def _variante(P, d, y, prev, vol_garch, z_chaine, vol12, idx, tau=ef.TAU, colonn
     return mesures(y[ev], prev_ev, strat, idx), strat
 
 
+def ecart_r2_apparie(y, f_base, f_variante, idx):
+    """R²_OS(base) − R²_OS(variante), intervalle à 95 % par bootstrap apparié (A7) : mêmes semaines
+    tirées, dénominateur commun dans chaque tirage."""
+    den = (y ** 2).sum(1)
+    d_num = ((y - f_variante) ** 2).sum(1) - ((y - f_base) ** 2).sum(1)
+    lo, hi = sc.intervalle(d_num[idx].sum(1) / den[idx].sum(1))
+    return {"Ecart": float(d_num.sum() / den.sum()), "IC95_bas": lo, "IC95_haut": hi}
+
+
 ## ---- les 7 analyses ----
 def robustesse(R, strategies_base):
     """Courbe de spécification (section 8). strategies_base : tableau `strategies` de evaluer(R),
-    pour le Deflated Sharpe avec et sans les variantes. Renvoie (courbe, dsr)."""
+    pour le Deflated Sharpe avec et sans les variantes. Renvoie (courbe, dsr, ecart_taux) ;
+    ecart_taux : écart apparié de R²_OS entre la base et les taux décalés (A7)."""
     P, d, choix = R["P"], R["d"], R["choix"]
     y = R["y"]
     n = P.fin_eval - P.debut_eval
@@ -227,6 +237,12 @@ def robustesse(R, strategies_base):
         prev["reseau_h1"] = nn[choix["reseau_h1"]]
         ajouter(analyse, nom.replace("_", " "),
                 _variante(P, dm, y, prev, garch, nn[choix["reseau_principal"]], vol12, idx8))
+        if nom == "taux_decales":
+            cles = {"MIXT": "mixt", "Moyenne": "moyenne", "Foret_reglee": "foret", "Reseau": "reseau_h1"}
+            echelle = {k: (vol12 if k == "Reseau" else 1.0) for k in cles}
+            ecart_taux = pd.DataFrame([{"Famille": k, **ecart_r2_apparie(
+                y[P.ev], (base[v] * echelle[k])[P.ev], (prev[v] * echelle[k])[P.ev], idx8)}
+                for k, v in cles.items()])
 
     # 3. deux moitiés de la période évaluée (sans réestimation)
     moitie = n // 2
@@ -277,7 +293,7 @@ def robustesse(R, strategies_base):
             rendements[("6. Seuil tau", f"{tau:.3f}", nom)] = x
 
     courbe = pd.DataFrame(lignes)
-    return courbe, deflated_avec_variantes(rendements, r_base["S3"], strategies_base)
+    return courbe, deflated_avec_variantes(rendements, r_base["S3"], strategies_base), ecart_taux
 
 
 def deflated_avec_variantes(rendements, r3, strategies_base):
