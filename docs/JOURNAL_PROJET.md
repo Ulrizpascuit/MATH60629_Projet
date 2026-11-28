@@ -1290,6 +1290,27 @@ l'original par son empreinte git, sans afficher aucun chiffre de test.
 - **Coût de calcul mesuré :** une graine prend 6 s et les 10 graines 9 s en parallèle sur cette machine
   (10 cœurs). La robustesse complète du réseau principal (phase 4) est donc peu coûteuse.
 
+**Phase 0.3 — Protection du test ☑.** Le test (lignes 883 à 1142, du 9 septembre 2021 au 27 août
+2026) a déjà été vu ; il faut donc empêcher qu'une nouvelle décision en dépende. Deux règles :
+- **plus personne n'ouvre un résultat de test existant** (CSV, figures, prévisions en cache) ;
+- **tous les nouveaux scripts lisent les données par le module `Code/experiments/protection.py`.**
+  Par défaut, il est verrouillé :
+  - les données (les nôtres et le panel d'Ulrich) s'arrêtent au 2 septembre 2021, dernière semaine de
+    validation. Un script défectueux ne peut donc pas toucher une semaine de test, même par erreur ;
+  - la référence E0 ne garde que ses clés d'entraînement et de validation, et les fichiers en cache
+    d'Ulrich perdent toutes leurs clés de test ;
+  - toute demande du test lève l'erreur `TestVerrouille`.
+
+  Seul le script final de la phase 5 peut déverrouiller le test, et deux conditions sont exigées : il
+  doit s'appeler `final_test.py` **et** définir une variable d'environnement précise.
+
+**Vérification :** 22 tests automatiques (`tests/test_protection.py`, lancés avec
+`.venv/bin/python -m pytest tests`). Ils vérifient les dimensions et les clés, sans lire aucun chiffre
+de test : coupure exacte des données, absence de toute prévision de test, refus du test, et refus quand
+une seule des deux conditions est remplie. Pour s'assurer que ces tests ont un vrai pouvoir de
+détection, la protection a été volontairement cassée : 16 tests sur 22 ont alors échoué. Après remise
+en état, les 22 passent. `pytest` (9.2.0) a été ajouté à `requirements-lock.txt`.
+
 ---
 
 ## 8. Registre des expériences
