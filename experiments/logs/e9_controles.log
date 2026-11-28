@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/anis/Desktop/MATH60629_Projet/Code/experiments/e9_controles.py", line 294, in <module>
+    partie_controles(essai)
+  File "/Users/anis/Desktop/MATH60629_Projet/Code/experiments/e9_controles.py", line 263, in partie_controles
+    out = un_passage(fi, j, donnees, essai)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/anis/Desktop/MATH60629_Projet/Code/experiments/e9_controles.py", line 236, in un_passage
+    sig = np.column_stack([garch_sigma(y[:, p], dates) for p in range(5)])
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/anis/Desktop/MATH60629_Projet/Code/experiments/e9_controles.py", line 173, in garch_sigma
+    return build_walk_forward_garch_model(pd.Series(r, index=dates), rv, dates[VAL0:FIN])["predictions"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/anis/Desktop/MATH60629_Projet/Function/functions_model.py", line 285, in build_walk_forward_garch_model
+    raise RuntimeError("GARCH(1,1) did not converge.")
+RuntimeError: GARCH(1,1) did not converge.

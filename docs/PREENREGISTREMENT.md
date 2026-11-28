@@ -220,3 +220,23 @@ avant tout calcul de contrôle, sans lien avec un résultat de test.
   étiquettes) ;
 - dans les données simulées, la volatilité réalisée et le taux de financement ne servent pas à
   l'évaluation ; ils sont remplacés par des constantes.
+
+### A2 — 28 novembre 2026 : repli du GARCH dans les contrôles
+**Ce qui avait été calculé à ce moment :** le premier passage complet des contrôles (cible permutée,
+tirage 0) s'est arrêté avant de produire un résultat. Le GARCH(1,1) ne convergeait pas, et le code
+d'origine s'arrête quand la toute première estimation échoue. Aucun résultat de contrôle n'existait.
+
+**Raison :** mélanger les semaines dans le temps détruit le regroupement de la volatilité, que le GARCH
+modélise précisément ; sans lui, son estimation n'a pas de solution stable. Ce n'est pas un défaut des
+modèles étudiés, mais une conséquence du bruit simulé. Choix d'Anis, sans lien avec un résultat de test :
+- **dans les contrôles seulement**, tant qu'aucune estimation du GARCH n'a convergé, la volatilité
+  prévue est l'écart-type des rendements passés, qui est la limite du GARCH sans regroupement de
+  volatilité ;
+- dès qu'une estimation a convergé, on suit la règle du vrai pipeline : une réestimation qui échoue
+  reprend les paramètres de la semaine précédente ;
+- le nombre de semaines de repli et le nombre de réestimations échouées sont comptés et rapportés pour
+  chaque passage.
+
+Le nouveau calcul donne exactement les mêmes prévisions que la fonction d'origine sur les vrais
+rendements de validation, où le GARCH converge. Un test de non-fuite lui est consacré dans
+`tests/test_non_fuite.py`. Le vrai pipeline, lui, ne change pas.

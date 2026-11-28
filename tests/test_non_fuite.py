@@ -244,3 +244,17 @@ def test_lstm_ignore_le_futur():
     a, _ = fit_predict_lstm(Z, Y, train, bloc, 8, 4, 0)
     b, _ = fit_predict_lstm(Z2, Y2, train, bloc, 8, 4, 0)
     assert np.allclose(a, b)
+
+
+## ---- GARCH des contrôles (phase 2, avec le repli de l'amendement A2) ----
+def test_garch_des_controles_ignore_le_futur():
+    import e9_controles as e
+    n = e.FIN
+    idx = jeudis(n, "2004-09-16")
+    r = 0.01 * RNG.standard_normal(n)   # rendements indépendants : le repli peut s'activer
+    coupe = e.VAL0 + 50
+    r2 = r.copy()
+    r2[coupe:] = 0.05 * RNG.standard_normal(n - coupe)
+    a, b = e.garch_sigma(r, idx)[0], e.garch_sigma(r2, idx)[0]
+    k = coupe - e.VAL0   # prévisions jusqu'à la date de coupure incluse
+    assert np.allclose(a[:k + 1], b[:k + 1])

@@ -38,7 +38,7 @@ from common import PAIRS, out_dir, write_environment
 sys.path.insert(0, str(pr.ROOT))
 from Code.nn_experiments import best_configs, run_walk_forward, weekly_ic  # noqa: E402
 from Function.functions_model import (  # noqa: E402
-    build_walk_forward_garch_model, fit_predict_model, regression_metrics)
+    fit_garch, fit_predict_model, garch_filter, regression_metrics)
 from Function.functions_strategy import META_X, strategy_legs  # noqa: E402
 from e2_volatilite import dm_test  # noqa: E402
 from e3_meta import expanding_probs  # noqa: E402
@@ -167,10 +167,29 @@ def predire(X, y, cols, methode, graine, n_arbres):
 
 
 def garch_sigma(r, dates):
-    # Volatilité réalisée inutilisée ici (seule la prévision compte) : valeur de remplacement non constante,
-    # pour que le R² interne du GARCH, ignoré, ne divise pas par zéro
-    rv = pd.Series(np.abs(r[VAL0:FIN]) + 1e-12, index=dates[VAL0:FIN])
-    return build_walk_forward_garch_model(pd.Series(r, index=dates), rv, dates[VAL0:FIN])["predictions"]
+    """Volatilité prévue par le GARCH(1,1) en fenêtre croissante, comme build_walk_forward_garch_model
+    (mêmes dates d'entraînement, mêmes paramètres repris quand une réestimation échoue), avec le repli
+    de l'amendement A2 : tant qu'aucune estimation n'a convergé, la prévision est l'écart-type des
+    rendements passés, limite du GARCH sans regroupement de volatilité. Renvoie (σ̂, semaines de repli,
+    réestimations échouées)."""
+    rd, x_all = np.asarray(dates.values), np.asarray(r) * 100
+    cibles = dates[VAL0:FIN]
+    sigma, theta, replis, echecs = np.empty(len(cibles)), None, 0, 0
+    for k, date in enumerate(cibles):
+        # r(t) = rendement de t à t+1, connu seulement à t+1 : strictement avant la date prévue
+        train = x_all[:int(np.sum(rd < np.datetime64(date)))]
+        nouveau, ok = fit_garch(train, start=theta)
+        if ok:
+            theta = nouveau
+        else:
+            echecs += 1
+        if theta is None:
+            sigma[k] = train.std(ddof=1) / 100
+            replis += 1
+            continue
+        s2 = theta[1] + theta[2] * (train[-1] - theta[0]) ** 2 + theta[3] * garch_filter(theta, train)
+        sigma[k] = np.sqrt(s2) / 100
+    return sigma, replis, echecs
 
 
 def test_h1(y, f, cw):
@@ -233,7 +252,10 @@ def un_passage(fi, j, donnees, essai=False):
     meta = []
     if r2 in (0.0, 0.05):
         dates = fr[PAIRS[0]]["dates"]
-        sig = np.column_stack([garch_sigma(y[:, p], dates) for p in range(5)])
+        garch = [garch_sigma(y[:, p], dates) for p in range(5)]
+        sig = np.column_stack([g[0] for g in garch])
+        repli = {"semaines_de_repli": int(sum(g[1] for g in garch)),
+                 "reestimations_echouees": int(sum(g[2] for g in garch))}
         s = pd.DataFrame(mixt / sig, index=dates[VAL0:FIN], columns=PAIRS)
         act = pd.DataFrame(yv, index=dates[VAL0:FIN], columns=PAIRS)
         jambes = {"v": strategy_legs(s.iloc[h1], act.iloc[h1]), "t": strategy_legs(s.iloc[h2], act.iloc[h2])}
@@ -241,7 +263,7 @@ def un_passage(fi, j, donnees, essai=False):
             a, b = (jambes[k][jambes[k].Side == cote] for k in ("v", "t"))
             auc, pa = auc_et_permutation(a[META_X].values, a.Win.values, b[META_X].values, b.Win.values,
                                          50 if essai else 1000, np.random.default_rng(j))
-            meta.append({"force": r2, "tirage": j, "cote": cote, "AUC": auc, "p": pa,
+            meta.append({"force": r2, "tirage": j, "cote": cote, "AUC": auc, "p": pa, **repli,
                          "detecte": bool(auc > 0.5 and pa < ALPHA)})
     return {"h1": lignes, "meta": meta, "mixt_choix": dict(zip(PAIRS, choix))}
 
