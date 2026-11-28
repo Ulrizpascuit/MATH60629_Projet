@@ -1249,6 +1249,40 @@ Chaque étape terminée compare son résultat à la littérature citée.
 - **Non vérifié :** les tableaux `.tex` n'ont pas été compilés ici, puisqu'aucune installation LaTeX
   n'est disponible sur la machine. À tester dans Overleaf.
 
+### Étape 8 — Projet final : fusion avec l'étude des réseaux d'Ulrich ◐
+Cette étape suit le guide de travail final (phases 0 à 7). Le travail se fait sur la branche locale
+`projet-final`, créée à partir de la branche `Anis` (V1), qui reste inchangée comme point de référence.
+
+**Phase 0.1 — Fusion ☑ (reste : le brouillon `latex/main.tex` d'Ulrich).** La branche `main`
+(commit 84d5234, trois études de réseaux de neurones) a été fusionnée dans `projet-final` (commit
+dacb569). La fusion se fait sans conflit et n'ajoute que des fichiers d'Ulrich : son code, ses fichiers
+en cache (`Data/Models/nn/`) et ses tableaux (`outputs/nn/`). Seuls le README (section sur les réseaux)
+et `requirements.txt` (ajout de torch, déjà présent dans `requirements-lock.txt`) sont complétés. Aucun
+fichier de la V1 n'est touché. Tout le code compile, et les modules des deux projets se chargent dans
+l'environnement de l'étude. Le dossier `latex/` étant ignoré par git, ajouter le brouillon d'Ulrich
+demandera une exception dans le `.gitignore`.
+
+**Phase 0.2 — Reproduction des résultats d'Ulrich ☑.** Ses trois scripts d'analyse ont été relancés à
+partir de ses fichiers en cache, avec leur sortie masquée. Chaque fichier produit a été comparé à
+l'original par son empreinte git, sans afficher aucun chiffre de test.
+- **Identiques à l'octet près :** `results.csv`, `ablation.csv`, `tuning.csv`, `meta_on_nn.csv`,
+  `cls_abstention.csv`.
+- **Différents :** `cls_results.csv` (2 colonnes, 9 lignes sur 20) et `cond_results.csv` (3 colonnes,
+  26 lignes sur 32). Les dimensions, les colonnes de texte et les valeurs manquantes sont identiques.
+  L'écart absolu maximal est de 4 × 10⁻⁹ et 9 × 10⁻⁸, l'écart relatif maximal de 2 × 10⁻⁶ et 4 × 10⁻⁶.
+  Il ne touche que des scores et des corrélations calculés à partir de probabilités stockées en
+  précision simple (float32) : c'est un bruit d'arrondi lié à l'ordre des sommes et à la version de la
+  bibliothèque numérique, comme pour la forêt à l'étape 0. Aucune conclusion ne peut en dépendre. Les
+  fichiers originaux d'Ulrich ont été remis en place et restent la référence.
+- **Réentraînement sur cette machine, validation seulement.** La famille MLP à perte MSE, avec la
+  configuration retenue par Ulrich (couches 32 et 16, dropout 0,1, pénalité 10⁻⁴, taux 10⁻³), a été
+  réentraînée sur les 354 semaines de validation (28 réestimations, 10 graines). Écart maximal avec ses
+  prévisions : 2 × 10⁻⁶ ; corrélation de 1,000000 pour chaque graine ; IC moyen de validation de
+  l'ensemble identique (0,0113). Les réseaux se reproduisent donc d'une machine à l'autre, à la
+  précision numérique près. Le test n'a pas été lu.
+- **Coût de calcul mesuré :** une graine prend 6 s et les 10 graines 9 s en parallèle sur cette machine
+  (10 cœurs). La robustesse complète du réseau principal (phase 4) est donc peu coûteuse.
+
 ---
 
 ## 8. Registre des expériences
