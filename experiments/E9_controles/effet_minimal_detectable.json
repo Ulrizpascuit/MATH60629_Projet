@@ -1,0 +1,20 @@
+{
+  "sharpe_annualise_minimal": 1.119,
+  "proportion_semaines_tradees_validation": 0.87,
+  "jambes_de_test_par_cote": 226.2,
+  "auc_minimale": 0.595,
+  "r2_os_minimal_oracle": 0.0081,
+  "courbe_puissance_oracle": {
+    "0.0010": 0.2255,
+    "0.0025": 0.421,
+    "0.0050": 0.63,
+    "0.0075": 0.78,
+    "0.0100": 0.8595,
+    "0.0125": 0.919,
+    "0.0150": 0.943,
+    "0.0200": 0.976,
+    "0.0300": 0.994,
+    "0.0500": 0.9995
+  },
+  "hypotheses": "5 % unilatéral, puissance 80 %, 260 semaines de test"
+}

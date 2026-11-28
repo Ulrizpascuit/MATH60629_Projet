@@ -192,4 +192,31 @@ complémentaires, jamais des confirmations.
 ---
 
 ## Amendements
-*(aucun à ce jour)*
+
+### A1 — 28 novembre 2026 : mise en œuvre des contrôles du pipeline (section 6)
+**Ce qui avait été calculé à ce moment :** l'effet minimal détectable (calcul analytique et simulation
+d'une prévision « oracle », sans aucun modèle estimé) et la vérification interne des réseaux sur un petit
+lot. Aucun signal planté ni aucune cible permutée n'avait encore été calculé.
+
+**Raison :** la section 6 ne précisait pas trois détails de mise en œuvre. Ils ont été choisis par Anis
+avant tout calcul de contrôle, sans lien avec un résultat de test.
+1. **Semaines d'évaluation.** MIXT choisit son modèle sur la validation ; mesurer la détection sur les
+   mêmes semaines l'avantagerait. La validation est donc coupée en deux moitiés égales :
+   - la **1re moitié** (lignes 529 à 705, 177 semaines) sert au choix de MIXT (meilleur R² par devise
+     parmi les 8 méthodes de l'ancien projet) et à l'entraînement initial du méta-classifieur ;
+   - **toutes les familles sont évaluées sur la 2e moitié** (lignes 706 à 882, 177 semaines).
+   La puissance des contrôles est donc mesurée sur 177 semaines, et non sur les 260 du test.
+2. **Fréquence de réestimation : comme le vrai pipeline.** Les modèles linéaires et les forêts sont
+   réestimés chaque semaine, et les réseaux toutes les 13 semaines.
+3. **Graines de la forêt.** Chaque tirage utilise une graine différente (0 à 9), si bien que la
+   variabilité due à la graine est absorbée par les 10 tirages. Le réseau principal garde son ensemble
+   de 10 graines. Les 10 graines de la forêt restent prévues pour la phase 3.
+
+**Précisions qui découlent du texte initial :**
+- la cible permutée correspond à la force de signal 0 % du même protocole (10 tirages) ;
+- MIXT choisit parmi les 8 méthodes de l'ancien projet (dont la forêt d'origine), et la Moyenne fait la
+  moyenne des 7 modèles mis à jour (dont la forêt réglée), comme dans les familles de H1 ;
+- le méta-classifieur est évalué aux forces 0 % et 5 % (AUC de la 2e moitié, permutation des
+  étiquettes) ;
+- dans les données simulées, la volatilité réalisée et le taux de financement ne servent pas à
+  l'évaluation ; ils sont remplacés par des constantes.
