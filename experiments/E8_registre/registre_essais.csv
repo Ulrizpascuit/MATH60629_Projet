@@ -1,119 +1,127 @@
-id,auteur,étude,variante,règle_de_décision,fichier,doublon_de,conçue_avant_le_test,test_déjà_vu,compté_dans_N
-T001,Ancien projet,Ancien projet,Naïf,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T002,Ancien projet,Ancien projet,MCO,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T003,Ancien projet,Ancien projet,Pas-à-pas,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T004,Ancien projet,Ancien projet,Lasso,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T005,Ancien projet,Ancien projet,Ridge,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T006,Ancien projet,Ancien projet,Elastic net,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T007,Ancien projet,Ancien projet,Forêt aléatoire,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T008,Ancien projet,Ancien projet,ACP,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T009,Ancien projet,Ancien projet,MIXT,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T010,Ancien projet,Ancien projet,MIXT + méta,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T011,Ancien projet,Ancien projet,MIXT_Meta_corrigee,règle corrigée (rien si tout est de même signe),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T012,Ancien projet,Ancien projet,MIXT_sans_meta_corrigee,règle corrigée (rien si tout est de même signe),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T013,Ancien projet,Ancien projet,Naive_corrigee,règle corrigée (rien si tout est de même signe),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T014,Anis,E2.2,MIXT / r_seul,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T015,Anis,E2.2,MIXT / r/GARCH,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T016,Anis,E2.2,MIXT / r/HAR,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T017,Anis,E2.2,MIXT / r/VR_derniere,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T018,Anis,E2.2,MIXT / r/Ecart_type_12,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T019,Anis,E2.2,Moyenne / r_seul,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T020,Anis,E2.2,Moyenne / r/GARCH,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T021,Anis,E2.2,Moyenne / r/HAR,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T022,Anis,E2.2,Moyenne / r/VR_derniere,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T023,Anis,E2.2,Moyenne / r/Ecart_type_12,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T024,Anis,E4,A1 origine (r̂ MIXT),règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T025,Anis,E4,A1 mise à jour (r̂ Moyenne),règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T026,Anis,E4,A2 mise à jour (r̂/σ̂ HAR),règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T027,Anis,E4,A3 mise à jour (+ méta),règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T028,Anis,E5,A1 LSTM,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T029,Anis,E5,A1 Ridge_52,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,oui
-T030,Ulrich,U1 réseaux,ridge,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,oui
-T031,Ulrich,U1 réseaux,mlp_mse,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,oui
-T032,Ulrich,U1 réseaux,mlp_rank,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,oui
-T033,Ulrich,U1 réseaux,gru_mse,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,oui
-T034,Ulrich,U1 réseaux,gru_rank,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,oui
-T035,Ulrich,U1 réseaux,nn_ens,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,oui
-T036,Ulrich,U1 réseaux,old_mixt,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,oui
-T037,Ulrich,U1 réseaux,old_stepwise,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,oui
-T038,Ulrich,U1 ablation,"mlp_mse|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / mlp_mse,oui,oui,non (doublon)
-T039,Ulrich,U1 ablation,mlp_mse|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,oui
-T040,Ulrich,U1 ablation,"mlp_rank|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / mlp_rank,oui,oui,non (doublon)
-T041,Ulrich,U1 ablation,mlp_rank|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,oui
-T042,Ulrich,U1 ablation,"gru_mse|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / gru_mse,oui,oui,non (doublon)
-T043,Ulrich,U1 ablation,gru_mse|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,oui
-T044,Ulrich,U1 ablation,"gru_rank|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / gru_rank,oui,oui,non (doublon)
-T045,Ulrich,U1 ablation,gru_rank|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,oui
-T046,Ulrich,U1 ablation,mlp_mse|un réseau par paire,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,oui
-T047,Ulrich,U1 ablation,"ridge|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / ridge,oui,oui,non (doublon)
-T048,Ulrich,U1 ablation,ridge|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,oui
-T049,Ulrich,U2 grands mouvements,"logit, k = 0.5","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,oui
-T050,Ulrich,U2 grands mouvements,"logit, k = 0.5, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,oui
-T051,Ulrich,U2 grands mouvements,"mlp, k = 0.5","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,oui
-T052,Ulrich,U2 grands mouvements,"mlp, k = 0.5, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,oui
-T053,Ulrich,U2 grands mouvements,"gru, k = 0.5","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,oui
-T054,Ulrich,U2 grands mouvements,"gru, k = 0.5, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,oui
-T055,Ulrich,U2 grands mouvements,"ens, k = 0.5","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,oui
-T056,Ulrich,U2 grands mouvements,"ens, k = 0.5, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,oui
-T057,Ulrich,U2 grands mouvements,"logit, k = 1.0","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,oui
-T058,Ulrich,U2 grands mouvements,"logit, k = 1.0, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,oui
-T059,Ulrich,U2 grands mouvements,"mlp, k = 1.0","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,oui
-T060,Ulrich,U2 grands mouvements,"mlp, k = 1.0, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,oui
-T061,Ulrich,U2 grands mouvements,"gru, k = 1.0","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,oui
-T062,Ulrich,U2 grands mouvements,"gru, k = 1.0, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,oui
-T063,Ulrich,U2 grands mouvements,"ens, k = 1.0","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,oui
-T064,Ulrich,U2 grands mouvements,"ens, k = 1.0, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,oui
-T065,Ulrich,U2 abstention,couverture 1.0 (modèle et k choisis sur la validation),abstention sous les seuils de validation,outputs/nn/cls_abstention.csv,,oui,oui,oui
-T066,Ulrich,U2 abstention,couverture 0.75 (modèle et k choisis sur la validation),abstention sous les seuils de validation,outputs/nn/cls_abstention.csv,,oui,oui,oui
-T067,Ulrich,U2 abstention,couverture 0.5 (modèle et k choisis sur la validation),abstention sous les seuils de validation,outputs/nn/cls_abstention.csv,,oui,oui,oui
-T068,Ulrich,U2 abstention,couverture 0.25 (modèle et k choisis sur la validation),abstention sous les seuils de validation,outputs/nn/cls_abstention.csv,,oui,oui,oui
-T069,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T070,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T071,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T072,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T073,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T074,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T075,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T076,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T077,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T078,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T079,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T080,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T081,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T082,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T083,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T084,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T085,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T086,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T087,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T088,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T089,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T090,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T091,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T092,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T093,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T094,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T095,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T096,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T097,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T098,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T099,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T100,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T101,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T102,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T103,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T104,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T105,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T106,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T107,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T108,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T109,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T110,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T111,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T112,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T113,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T114,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,oui
-T115,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,oui
-T116,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,oui
-T117,Ulrich,U1 méta-classifieur,méta-classifieur d'origine sur mlp_rank,filtre du méta-classifieur,outputs/nn/meta_on_nn.csv,,oui,oui,oui
-T118,Ulrich,U1 méta-classifieur,méta-classifieur d'origine sur nn_ens,filtre du méta-classifieur,outputs/nn/meta_on_nn.csv,,oui,oui,oui
+id,auteur,étude,variante,règle_de_décision,fichier,doublon_de,conçue_avant_le_test,test_déjà_vu,statut,compté_dans_N
+T001,Ancien projet,Ancien projet,Naïf,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T002,Ancien projet,Ancien projet,MCO,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T003,Ancien projet,Ancien projet,Pas-à-pas,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T004,Ancien projet,Ancien projet,Lasso,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T005,Ancien projet,Ancien projet,Ridge,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T006,Ancien projet,Ancien projet,Elastic net,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T007,Ancien projet,Ancien projet,Forêt aléatoire,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T008,Ancien projet,Ancien projet,ACP,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T009,Ancien projet,Ancien projet,MIXT,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T010,Ancien projet,Ancien projet,MIXT + méta,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T011,Ancien projet,Ancien projet,MIXT_Meta_corrigee,règle corrigée (rien si tout est de même signe),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T012,Ancien projet,Ancien projet,MIXT_sans_meta_corrigee,règle corrigée (rien si tout est de même signe),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T013,Ancien projet,Ancien projet,Naive_corrigee,règle corrigée (rien si tout est de même signe),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T014,Anis,E2.2,MIXT / r_seul,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T015,Anis,E2.2,MIXT / r/GARCH,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T016,Anis,E2.2,MIXT / r/HAR,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T017,Anis,E2.2,MIXT / r/VR_derniere,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T018,Anis,E2.2,MIXT / r/Ecart_type_12,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T019,Anis,E2.2,Moyenne / r_seul,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T020,Anis,E2.2,Moyenne / r/GARCH,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T021,Anis,E2.2,Moyenne / r/HAR,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T022,Anis,E2.2,Moyenne / r/VR_derniere,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T023,Anis,E2.2,Moyenne / r/Ecart_type_12,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T024,Anis,E4,A1 origine (r̂ MIXT),règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T025,Anis,E4,A1 mise à jour (r̂ Moyenne),règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T026,Anis,E4,A2 mise à jour (r̂/σ̂ HAR),règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T027,Anis,E4,A3 mise à jour (+ méta),règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T028,Anis,E5,A1 LSTM,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T029,Anis,E5,A1 Ridge_52,règle d'origine (rien si tout est négatif),experiments/E4_ablation/essais_pour_dsr.csv,,oui,oui,calculée,oui
+T030,Ulrich,U1 réseaux,ridge,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,calculée,oui
+T031,Ulrich,U1 réseaux,mlp_mse,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,calculée,oui
+T032,Ulrich,U1 réseaux,mlp_rank,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,calculée,oui
+T033,Ulrich,U1 réseaux,gru_mse,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,calculée,oui
+T034,Ulrich,U1 réseaux,gru_rank,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,calculée,oui
+T035,Ulrich,U1 réseaux,nn_ens,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,calculée,oui
+T036,Ulrich,U1 réseaux,old_mixt,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,calculée,oui
+T037,Ulrich,U1 réseaux,old_stepwise,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/results.csv,,oui,oui,calculée,oui
+T038,Ulrich,U1 ablation,"mlp_mse|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / mlp_mse,oui,oui,calculée,non (doublon)
+T039,Ulrich,U1 ablation,mlp_mse|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,calculée,oui
+T040,Ulrich,U1 ablation,"mlp_rank|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / mlp_rank,oui,oui,calculée,non (doublon)
+T041,Ulrich,U1 ablation,mlp_rank|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,calculée,oui
+T042,Ulrich,U1 ablation,"gru_mse|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / gru_mse,oui,oui,calculée,non (doublon)
+T043,Ulrich,U1 ablation,gru_mse|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,calculée,oui
+T044,Ulrich,U1 ablation,"gru_rank|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / gru_rank,oui,oui,calculée,non (doublon)
+T045,Ulrich,U1 ablation,gru_rank|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,calculée,oui
+T046,Ulrich,U1 ablation,mlp_mse|un réseau par paire,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,calculée,oui
+T047,Ulrich,U1 ablation,"ridge|33 features, panel","toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,U1 réseaux / ridge,oui,oui,calculée,non (doublon)
+T048,Ulrich,U1 ablation,ridge|15 features d'origine,"toujours investie : achat du meilleur score, vente du pire",outputs/nn/ablation.csv,,oui,oui,calculée,oui
+T049,Ulrich,U2 grands mouvements,"logit, k = 0.5","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T050,Ulrich,U2 grands mouvements,"logit, k = 0.5, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T051,Ulrich,U2 grands mouvements,"mlp, k = 0.5","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T052,Ulrich,U2 grands mouvements,"mlp, k = 0.5, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T053,Ulrich,U2 grands mouvements,"gru, k = 0.5","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T054,Ulrich,U2 grands mouvements,"gru, k = 0.5, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T055,Ulrich,U2 grands mouvements,"ens, k = 0.5","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T056,Ulrich,U2 grands mouvements,"ens, k = 0.5, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T057,Ulrich,U2 grands mouvements,"logit, k = 1.0","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T058,Ulrich,U2 grands mouvements,"logit, k = 1.0, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T059,Ulrich,U2 grands mouvements,"mlp, k = 1.0","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T060,Ulrich,U2 grands mouvements,"mlp, k = 1.0, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T061,Ulrich,U2 grands mouvements,"gru, k = 1.0","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T062,Ulrich,U2 grands mouvements,"gru, k = 1.0, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T063,Ulrich,U2 grands mouvements,"ens, k = 1.0","achat de argmax P(forte hausse), vente de argmax P(forte baisse)",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T064,Ulrich,U2 grands mouvements,"ens, k = 1.0, score P(hausse) − P(baisse)","toujours investie : achat du meilleur score, vente du pire",outputs/nn/cls_results.csv,,oui,oui,calculée,oui
+T065,Ulrich,U2 abstention,couverture 1.0 (modèle et k choisis sur la validation),abstention sous les seuils de validation,outputs/nn/cls_abstention.csv,,oui,oui,calculée,oui
+T066,Ulrich,U2 abstention,couverture 0.75 (modèle et k choisis sur la validation),abstention sous les seuils de validation,outputs/nn/cls_abstention.csv,,oui,oui,calculée,oui
+T067,Ulrich,U2 abstention,couverture 0.5 (modèle et k choisis sur la validation),abstention sous les seuils de validation,outputs/nn/cls_abstention.csv,,oui,oui,calculée,oui
+T068,Ulrich,U2 abstention,couverture 0.25 (modèle et k choisis sur la validation),abstention sous les seuils de validation,outputs/nn/cls_abstention.csv,,oui,oui,calculée,oui
+T069,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T070,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T071,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T072,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T073,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T074,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T075,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T076,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T077,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T078,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T079,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T080,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T081,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T082,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T083,Ulrich,U3 réseau factorisé,"ens, k = 0.5, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T084,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T085,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T086,Ulrich,U3 réseau factorisé,"gru, k = 0.5, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T087,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T088,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T089,Ulrich,U3 réseau factorisé,"logit, k = 0.5, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T090,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T091,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T092,Ulrich,U3 réseau factorisé,"mlp, k = 0.5, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T093,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T094,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T095,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T096,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T097,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T098,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T099,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T100,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T101,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T102,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables all, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T103,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables all, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T104,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables all, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T105,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T106,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T107,Ulrich,U3 réseau factorisé,"ens, k = 1.0, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T108,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T109,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T110,Ulrich,U3 réseau factorisé,"gru, k = 1.0, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T111,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T112,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T113,Ulrich,U3 réseau factorisé,"logit, k = 1.0, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T114,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables sel, règle direction conditionnelle",règle « direction conditionnelle »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T115,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables sel, règle intensité p × q",règle « intensité p × q »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T116,Ulrich,U3 réseau factorisé,"mlp, k = 1.0, variables sel, règle rendement espéré",règle « rendement espéré »,outputs/nn/cond_results.csv,,oui,oui,calculée,oui
+T117,Ulrich,U1 méta-classifieur,méta-classifieur d'origine sur mlp_rank,filtre du méta-classifieur,outputs/nn/meta_on_nn.csv,,oui,oui,calculée,oui
+T118,Ulrich,U1 méta-classifieur,méta-classifieur d'origine sur nn_ens,filtre du méta-classifieur,outputs/nn/meta_on_nn.csv,,oui,oui,calculée,oui
+T119,Projet final,P5 ablation factorielle,"naïf, sans volatilité, sans filtre",règle d'origine (rien si tout est négatif),(phase 5),,oui,non,prévue (phase 5),oui
+T120,Projet final,P5 ablation factorielle,"naïf, GARCH, sans filtre",règle d'origine (rien si tout est négatif),(phase 5),,oui,non,prévue (phase 5),oui
+T121,Projet final,P5 ablation factorielle,"naïf, sans volatilité, filtre",règle d'origine (rien si tout est négatif),(phase 5),,oui,non,prévue (phase 5),oui
+T122,Projet final,P5 ablation factorielle,"naïf, GARCH, filtre",règle d'origine (rien si tout est négatif),(phase 5),,oui,non,prévue (phase 5),oui
+T123,Projet final,P5 ablation factorielle,"MIXT, sans volatilité, filtre",règle d'origine (rien si tout est négatif),(phase 5),,oui,non,prévue (phase 5),oui
+T124,Projet final,P5 chaîne réseau,"MLP-MSE, sans filtre",règle d'origine (rien si tout est négatif),(phase 5),,oui,non,prévue (phase 5),oui
+T125,Projet final,P5 chaîne réseau,"MLP-MSE, filtre du méta-classifieur",règle d'origine (rien si tout est négatif),(phase 5),,oui,non,prévue (phase 5),oui
+T126,Projet final,P5 filtre non circulaire,"ensemble MLP+GRU (k = 1) sur les jambes MIXT + GARCH, même taux de jambes gardées",filtre à seuil fixé sur la validation,(phase 5),,oui,non,prévue (phase 5),oui

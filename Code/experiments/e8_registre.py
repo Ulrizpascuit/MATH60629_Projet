@@ -78,20 +78,43 @@ def essais_ulrich():
     return rows
 
 
+def essais_prevus():
+    """Nouvelles stratégies du pré-enregistrement (docs/PREENREGISTREMENT.md, section 7), inscrites
+    avant d'être calculées. Jamais évaluées sur le test : elles sont aveugles."""
+    orig = "règle d'origine (rien si tout est négatif)"
+    rows = [{"auteur": "Projet final", "étude": "P5 ablation factorielle", "variante": v, "règle_de_décision": orig}
+            for v in ["naïf, sans volatilité, sans filtre", "naïf, GARCH, sans filtre",
+                      "naïf, sans volatilité, filtre", "naïf, GARCH, filtre", "MIXT, sans volatilité, filtre"]]
+    rows += [{"auteur": "Projet final", "étude": "P5 chaîne réseau", "variante": v, "règle_de_décision": orig}
+             for v in ["MLP-MSE, sans filtre", "MLP-MSE, filtre du méta-classifieur"]]
+    rows += [{"auteur": "Projet final", "étude": "P5 filtre non circulaire",
+              "variante": "ensemble MLP+GRU (k = 1) sur les jambes MIXT + GARCH, même taux de jambes gardées",
+              "règle_de_décision": "filtre à seuil fixé sur la validation"}]
+    for r in rows:
+        r.update(fichier="(phase 5)", conçue_avant_le_test="oui", test_déjà_vu="non", statut="prévue (phase 5)")
+    return rows
+
+
 def main():
-    reg = pd.DataFrame(essais_anis() + essais_ulrich())
-    reg["doublon_de"] = reg.get("doublon_de", "").fillna("")
+    calcules = pd.DataFrame(essais_anis() + essais_ulrich())
+    calcules["doublon_de"] = calcules.get("doublon_de", "").fillna("")
     for k, v in TOUS.items():
-        reg[k] = v
+        calcules[k] = v
+    calcules["statut"] = "calculée"
+    reg = pd.concat([calcules, pd.DataFrame(essais_prevus())], ignore_index=True)
+    reg["doublon_de"] = reg["doublon_de"].fillna("")
     reg["compté_dans_N"] = (reg["doublon_de"] == "").map({True: "oui", False: "non (doublon)"})
     reg.insert(0, "id", [f"T{i:03d}" for i in range(1, len(reg) + 1)])
     reg.to_csv(DEST / "registre_essais.csv", index=False)
-    resume = (reg[reg.compté_dans_N == "oui"].groupby(["auteur", "étude"]).size()
-              .rename("essais").reset_index())
-    n = int((reg.compté_dans_N == "oui").sum())
-    (DEST / "resume.json").write_text(json.dumps({"N": n, "lignes": len(reg)}, ensure_ascii=False))
+    compte = reg[reg.compté_dans_N == "oui"]
+    resume = compte.groupby(["statut", "auteur", "étude"]).size().rename("essais").reset_index()
+    n_actuel = int((compte.statut == "calculée").sum())
+    n_final = len(compte)
+    (DEST / "resume.json").write_text(json.dumps(
+        {"N_actuel": n_actuel, "N_final": n_final, "lignes": len(reg)}, ensure_ascii=False))
     print(resume.to_string(index=False))
-    print(f"N = {n} essais (lignes du registre : {len(reg)}, dont {len(reg) - n} doublons)")
+    print(f"N actuel = {n_actuel} ; N final prévu = {n_final} (lignes du registre : {len(reg)}, "
+          f"dont {len(reg) - n_final} doublons)")
 
 
 if __name__ == "__main__":

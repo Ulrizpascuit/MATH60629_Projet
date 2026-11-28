@@ -1345,6 +1345,24 @@ en état, les 22 passent. `pytest` (9.2.0) a été ajouté à `requirements-lock
   2011), citée à l'étape 4 mais jamais appliquée, est retirée, ainsi que sa référence. Holm et
   Diebold-Mariano couvrent déjà ces comparaisons. La bibliographie compte maintenant 74 références.
 
+**Phase 1 — Pré-enregistrement ☑.** Toutes les règles des phases 2 à 5 sont fixées dans
+[`docs/PREENREGISTREMENT.md`](PREENREGISTREMENT.md), avant tout calcul, et commitées seules. Le
+document contient :
+- les choix fixés par des règles appliquées sur la validation : le réseau principal est le **MLP à perte
+  MSE**, et le filtre non circulaire est l'**ensemble MLP+GRU d'Ulrich avec k = 1** ;
+- les hypothèses H1 à H4 et l'évaluation finale, avec leurs statistiques, leurs tests et leurs critères ;
+- la hiérarchie des tests : Holm pour les tests principaux, Benjamini-Hochberg pour les analyses
+  secondaires ;
+- les règles de trading, les statistiques communes et les contrôles du pipeline ;
+- le compte des essais : **N final = 121**, avec 8 nouvelles stratégies inscrites au registre avant
+  d'être calculées ;
+- la liste fermée des 7 analyses de robustesse, dont le décalage des taux ;
+- la liste exacte des résultats du script final.
+
+Les décisions correspondantes sont DF-08 à DF-13 du registre des décisions. Toute modification
+ultérieure sera un amendement daté, ajouté à la fin du document, qui ne pourra jamais être justifié par
+un résultat de test.
+
 ---
 
 ## 8. Registre des expériences

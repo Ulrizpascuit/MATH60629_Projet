@@ -1,0 +1,195 @@
+# Pré-enregistrement du projet final (phase 1)
+
+**Rédigé le 28 novembre 2026, avant tout calcul des phases 2 à 5.** Ce document fixe, par écrit, tout
+ce qui sera calculé ensuite : les hypothèses, leurs critères, les tests, les choix de modèles, les
+analyses de robustesse et les résultats que produira le script final. Il est commité **seul**, pour que
+l'horodatage git prouve que ces règles précèdent les résultats.
+
+**Règle de modification.** Toute modification ultérieure est un **amendement** : elle est ajoutée à la
+fin de ce document, avec sa date, sa raison et la mention de ce qui avait déjà été calculé à ce
+moment. Le texte d'origine n'est jamais effacé. Un amendement ne peut jamais être justifié par un
+résultat de test.
+
+**Honnêteté sur le statut des hypothèses.** Les réponses de H1 à H4 sur la période de test sont déjà
+connues de l'équipe (ancien projet, travail d'Anis, tableaux d'Ulrich). Ces hypothèses sont donc
+pré-enregistrées **après coup** et leurs résultats porteront l'étiquette « test déjà vu ». Seuls sont
+vraiment aveugles les contrôles sur données simulées (phase 2), tout ce qui est décidé sur la validation
+(phases 3 et 4), ainsi que les nouvelles stratégies de la section 7, jamais calculées sur le test.
+
+---
+
+## 1. Données et périodes
+
+| Période | Lignes | Semaines (jeudis) | Usage |
+|---|---|---|---|
+| Entraînement initial | 0 à 528 | 529 semaines, jusqu'au 20 novembre 2014 | apprentissage seulement |
+| Validation | 529 à 882 | 354 semaines, du 27 novembre 2014 au 2 septembre 2021 | **tous les choix**, et tout le développement |
+| Test | 883 à 1142 | 260 semaines, du 9 septembre 2021 au 27 août 2026 | **une seule évaluation**, par `final_test.py` (phase 5) |
+
+Tous les nouveaux scripts lisent les données par `Code/experiments/protection.py`. Le test n'est
+accessible qu'au script final (phase 0.3). Toutes les prévisions sont faites en fenêtre croissante :
+le modèle qui prévoit la semaine t n'a appris que sur des semaines antérieures.
+
+## 2. Choix fixés par des règles appliquées sur la validation
+
+| Élément | Règle | Résultat (validation seulement) |
+|---|---|---|
+| **Réseau principal** | Parmi les 4 familles d'Ulrich (MLP ou GRU, perte MSE ou de classement), celle dont l'ensemble de 10 graines a le meilleur IC de rang moyen de validation (critère qu'Ulrich a utilisé pour le réglage) | **MLP à perte MSE** (IC 0,0113). Le MLP à perte de classement le suit de très près (0,0110) : la règle tranche sur un écart négligeable, ce sera écrit dans le rapport, et les deux familles sont rapportées |
+| **Filtre non circulaire** (H3, secondaire) | Le classifieur des grands mouvements d'Ulrich dont le gain de log-loss de direction en validation est le meilleur, parmi MLP, GRU et leur ensemble, pour k = 0,5 et k = 1 (règle d'Ulrich) | **Ensemble MLP+GRU, k = 1** (gain 0,0224) |
+| **MIXT** | Pour chaque devise, le modèle au meilleur R² de validation (ancien projet) | inchangé |
+| **Moyenne** | Moyenne simple des 7 modèles appris mis à jour (étape 1.4) : MCO, pas-à-pas, ACP, Lasso, Ridge et Elastic net (schéma de CV retenu à l'étape 1.2), forêt réglée | inchangé |
+| **Forêt réglée** | Réglage retenu sur la validation à l'étape 1.3 | feuilles ≥ 25, 3 variables par nœud |
+| **Volatilité** | GARCH(1,1) dans la chaîne principale ; HAR dans la chaîne mise à jour (choisi sur la validation à l'étape 2) | inchangé |
+
+## 3. Hypothèses principales et critères de décision
+
+**Hiérarchie des tests.** Les tests principaux ci-dessous sont corrigés par **Holm**, famille par
+famille, au seuil de 5 %. Toutes les analyses secondaires sont corrigées ensemble par
+**Benjamini-Hochberg** (taux de fausses découvertes de 5 %). Chaque résultat est rapporté avec une
+taille d'effet et son intervalle à 95 %, pas seulement une valeur p.
+
+### H1 — Les modèles ML prévoient mieux que la marche aléatoire
+- **Familles principales (4) :** MIXT, Moyenne, forêt réglée, réseau principal (MLP-MSE).
+- **Statistique :** R²<sub>OS</sub> calculé sur les **5 devises réunies**, contre la marche aléatoire
+  (prévision nulle) :
+  R²<sub>OS</sub> = 1 − Σ<sub>devises</sub> Σ<sub>t</sub> (r − r̂)² / Σ<sub>devises</sub> Σ<sub>t</sub> r².
+- **Prévision de rendement du réseau :** sa cible est z = r / vol<sub>12</sub>, donc
+  r̂ = ẑ × vol<sub>12</sub>(t), la volatilité sur 12 semaines étant connue à t.
+- **Test :** chaque semaine, on fait la moyenne sur les 5 devises de l'écart de perte quadratique
+  entre le modèle et la marche aléatoire, ce qui tient compte de la corrélation entre devises.
+  Clark-West pour MIXT, dont les modèles emboîtent la prévision nulle ; Diebold-Mariano avec la
+  correction HLN pour la Moyenne, la forêt et le réseau. Variance de long terme de Newey-West, avec
+  ⌊4 (T/100)<sup>2/9</sup>⌋ retards (fonction `dm_test` de l'étape 2). Tests **unilatéraux** :
+  le modèle fait-il mieux ?
+- **Critère :** H1 est soutenue pour une famille si R²<sub>OS</sub> > 0 et si sa valeur p, corrigée par
+  Holm sur les 4 familles, est inférieure à 0,05.
+- **Secondaire :** le détail par devise (4 × 5) et la comparaison à la moyenne historique.
+
+### H2 — Le HAR prévoit la volatilité mieux que le GARCH(1,1)
+- **Statistique :** QLIKE moyen sur les 5 devises.
+- **Test :** Diebold-Mariano HLN unilatéral sur l'écart de QLIKE moyenné chaque semaine sur les 5
+  devises. Un seul test principal, au seuil de 5 %.
+- **Secondaire :** le détail par devise.
+
+### H3 — Le méta-classifieur distingue les jambes gagnantes des perdantes
+- **Données :** les jambes de la chaîne principale (MIXT + GARCH), avec les probabilités du
+  méta-classifieur en fenêtre croissante (ancien projet).
+- **Statistique :** AUC, pour l'achat et pour la vente.
+- **Test :** permutation des étiquettes, 1 000 permutations avec réentraînement complet (comme à
+  l'étape 3). Holm sur les 2 côtés, au seuil de 5 %.
+- **Secondaire, le filtre non circulaire :** le classifieur d'Ulrich (ensemble, k = 1) note les
+  **mêmes jambes** par la probabilité d'un grand mouvement dans le sens de la jambe. Son seuil est
+  fixé sur la validation pour garder **la même proportion de jambes** que le méta-classifieur sur la
+  validation. On compare l'écart d'AUC et l'écart de Sharpe apparié, avec un placebo pour chaque filtre.
+
+### H4 — La perte de classement et la MSE donnent des IC de rang différents (bilatérale)
+- **Comparaisons (2) :** MLP classement contre MLP MSE, et GRU classement contre GRU MSE. Chaque
+  famille garde ses hyperparamètres réglés sur la validation par Ulrich.
+- **Statistique :** l'écart hebdomadaire d<sub>t</sub> = IC<sub>classement,t</sub> − IC<sub>MSE,t</sub>,
+  calculé sur les ensembles de 10 graines.
+- **Test :** moyenne de d<sub>t</sub>, avec erreur type de Newey-West (même nombre de retards),
+  **bilatéral**. Holm sur les 2 comparaisons, au seuil de 5 %.
+- **Critère :** l'écart est significatif après Holm **et** il a le même signe pour au moins 8 paires
+  de graines sur 10 (graine s de la perte de classement contre graine s de la MSE).
+
+### Évaluation finale — L'apport de chaque bloc à la stratégie
+- **Ablation factorielle 2³ sur la chaîne principale.** Bloc 1 : prévision MIXT, ou prévision naïve
+  (rendement de la semaine passée). Bloc 2 : division par la volatilité GARCH, ou pas de division. Bloc 3 :
+  filtre du méta-classifieur (entraîné sur les jambes de validation de la même configuration), ou pas
+  de filtre. Cela fait 8 combinaisons.
+- **Contrastes principaux (3), l'escalier :** S0 (naïf, sans volatilité, sans filtre) → S1 (MIXT) →
+  S2 (MIXT + GARCH) → S3 (MIXT + GARCH + filtre). Pour chaque marche : **écart de Sharpe apparié**
+  avec la marche précédente. Intervalle à 95 % par bootstrap par blocs apparié (les mêmes semaines
+  tirées pour les deux stratégies). Valeur p bilatérale = 2 × min(part des tirages ≤ 0, part des
+  tirages ≥ 0), corrigée par Holm sur les 3 marches.
+- **Critère pour S3, la stratégie finale :** Deflated Sharpe d'au moins 0,95 avec le N de la
+  section 7, **et** placebo p < 0,05 (10 000 filtres au hasard qui gardent autant de jambes de chaque
+  côté).
+- **Secondaire :** les effets principaux et les interactions des 8 combinaisons ; la chaîne réseau
+  (score du MLP-MSE, puis avec le filtre) ; la chaîne mise à jour (Moyenne + HAR) ; le rang parmi
+  1 000 stratégies au hasard.
+
+## 4. Règles de trading
+- **Score avec un signe** (MIXT, Moyenne, Ridge, réseau MSE) : on achète la devise au score le plus
+  haut et on vend celle au score le plus bas ; aucune position quand tous les scores sont négatifs
+  (règle d'origine).
+- **Score sans signe** (perte de classement, probabilités) : la règle « toujours investie ». Pour toute
+  comparaison avec ces scores, MIXT et la Ridge sont aussi évalués avec cette règle, en analyse
+  secondaire.
+- **Une seule jambe gardée par le filtre :** l'achat seul paie le taux de financement (DFF), la vente
+  seule le reçoit (ancien projet).
+
+## 5. Statistiques communes
+- Sharpe annualisé : moyenne / écart-type hebdomadaires × √52.
+- Bootstrap par blocs de 8 semaines, 2 000 tirages, graine 123. Intervalles à 95 %, percentiles 2,5 %
+  et 97,5 %.
+- **10 graines** pour chaque modèle aléatoire (forêt réglée et réseaux). On rapporte la moyenne et
+  l'écart-type entre graines ; une différence entre deux modèles n'est interprétée que si elle dépasse
+  l'écart entre graines (Bouthillier et al., 2021).
+- **Équité du réglage :** pour chaque modèle, on rapporte la distribution de la performance de
+  validation sur toute sa grille. La Ridge est réglée par validation temporelle (plis chronologiques
+  avec un tampon de 26 semaines, comme à l'étape 1.2) ; la version `RidgeCV` d'Ulrich est aussi
+  rapportée.
+
+## 6. Contrôles du pipeline (phase 2, données simulées et validation seulement)
+- **Signal planté :** les vraies variables sont gardées. La cible devient
+  β × (`macd` standardisé) + (vraie cible mélangée dans le temps), avec β fixé pour obtenir un R² de
+  1 %, 2 % ou 5 %. `macd` est choisie a priori parce qu'elle est présente dans les 15 variables
+  d'origine et dans le panel d'Ulrich. 10 tirages par force de signal. On obtient la proportion de
+  tirages où la statistique de H1 (validation, unilatérale, 5 %) détecte le signal : c'est la
+  courbe de puissance, pour chacune des 4 familles. Pour le méta-classifieur, on utilise la chaîne
+  obtenue avec le signal à 5 %.
+- **Cible permutée :** les semaines de la cible sont mélangées (toutes les devises ensemble), 10
+  tirages. Attendu : R²<sub>OS</sub> ≤ 0, IC proche de 0, AUC proche de 0,5.
+- **Effet minimal détectable** avec 260 semaines, à 5 % unilatéral et avec une puissance de 80 %, pour
+  le R²<sub>OS</sub>, l'AUC (erreur type de Hanley et McNeil, 1982) et le Sharpe (erreur type de Lo, 2002).
+
+## 7. Compte des essais pour le Deflated Sharpe
+- **N actuel = 113** (registre complet, `experiments/E8_registre/registre_essais.csv`).
+- **Nouvelles stratégies prévues (8),** inscrites au registre avec le statut « prévue » avant d'être
+  calculées :
+  - les 5 combinaisons de l'ablation factorielle qui n'ont jamais été calculées : (naïf, sans
+    volatilité, sans filtre), (naïf, GARCH, sans filtre), (naïf, sans volatilité, filtre),
+    (naïf, GARCH, filtre), (MIXT, sans volatilité, filtre). Les 3 autres répètent des essais existants ;
+  - la chaîne réseau avec la règle d'origine, sans puis avec le filtre (2) ;
+  - le filtre non circulaire sur les jambes de la chaîne principale (1).
+- **N final = 121.** Les variantes de robustesse et les contrôles ne sont pas des stratégies candidates
+  et ne sont pas comptés. Le Deflated Sharpe est tout de même donné avec et sans eux.
+
+## 8. Liste fermée des analyses de robustesse (phase 4)
+Elles sont calculées sur la validation pendant le développement, puis sur le test par le script final.
+Elles **ne changent aucun choix** et sont toutes rapportées, dans une courbe de spécification
+(Simonsohn et al., 2020), pour H1 (R²<sub>OS</sub> des 4 familles) et pour les stratégies S3 et chaîne
+réseau :
+1. une devise retirée à la fois (5 variantes) ;
+2. un bruit gaussien de 10 % de l'écart-type ajouté à chaque variable d'entrée (1 tirage, graine 123) ;
+3. la période coupée en deux moitiés égales ;
+4. 50 %, 60 % ou 70 % d'entraînement initial pour la validation ;
+5. blocs de bootstrap de 4, 8 ou 16 semaines ;
+6. seuils du filtre de 0,45, 0,475, 0,5, 0,525 et 0,55 ;
+7. les 11 variables dérivées des taux décalées d'une semaine (phase 0.4).
+
+Pour le réseau principal, chaque variante qui demande un réentraînement est refaite avec 10 graines.
+
+## 9. Ce que produira le script final (phase 5)
+Lancé une seule fois, `final_test.py` produira, sur le test :
+1. le tableau commun de précision (R²<sub>OS</sub> contre la marche aléatoire et la moyenne historique,
+   IC de rang) pour les 7 modèles, la forêt réglée, MIXT, la Moyenne, la Ridge et les 4 familles de
+   réseaux, et les tests de H1 ;
+2. le test de H2 ;
+3. les AUC et les tests de H3, avec la comparaison au filtre non circulaire ;
+4. les tests de H4 ;
+5. l'ablation factorielle, les écarts appariés de l'escalier, le placebo, le Deflated Sharpe et le rang
+   parmi 1 000 stratégies au hasard ;
+6. la courbe de spécification de la section 8 ;
+7. le journal d'exécution, commité tel quel.
+
+## 10. Ce qui n'est pas pré-enregistré
+Les autres résultats d'Ulrich et de la V1 (grands mouvements, réseau factorisé, abstention, chaîne mise
+à jour) sont rapportés tels quels, avec l'étiquette « test déjà vu ». Ce sont des analyses
+complémentaires, jamais des confirmations.
+
+---
+
+## Amendements
+*(aucun à ce jour)*
