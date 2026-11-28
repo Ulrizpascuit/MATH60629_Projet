@@ -1363,6 +1363,69 @@ Les décisions correspondantes sont DF-08 à DF-13 du registre des décisions. T
 ultérieure sera un amendement daté, ajouté à la fin du document, qui ne pourra jamais être justifié par
 un résultat de test.
 
+**Phase 2 — Contrôles du pipeline ☑.** Script `Code/experiments/e9_controles.py`, résultats dans
+`experiments/E9_controles/`. Tout est calculé sur des données coupées au 2 septembre 2021 : aucune
+semaine de test n'est lue. Deux amendements datés (A1 et A2 du pré-enregistrement) précisent la mise en
+œuvre ; ils ont été décidés avant tout résultat de contrôle.
+
+- **Effet minimal détectable sur les 260 semaines de test** (5 % unilatéral, puissance 80 %) :
+  - Sharpe annualisé : **1,12** (Lo, 2002) ;
+  - AUC du méta-classifieur : **0,595** de chaque côté, avec environ 226 jambes par côté (87 % des
+    semaines tradées en validation ; Hanley et McNeil, 1982) ;
+  - R²_OS : **0,81 %** pour une prévision « oracle » qui connaît la vraie relation (2 000 simulations
+    par point). C'est la borne la plus favorable : un modèle estimé fait moins bien.
+- **Vérification interne des réseaux** sur un petit lot : les quatre familles (MLP et GRU, MSE et
+  classement) atteignent le plancher de leur perte, à 0,05 % près. Le code d'entraînement apprend donc
+  ce qu'on lui donne.
+- **Signal planté et cible permutée** : 4 forces (R² de 0 %, 1 %, 2 % et 5 %), 10 tirages chacune, soit
+  40 passages complets (environ 4 à 5 minutes chacun). La cible simulée est β × `macd` standardisé plus
+  la vraie cible mélangée dans le temps ; la force 0 % est la cible permutée. Les modèles sont
+  réestimés comme dans le vrai pipeline. MIXT choisit son modèle sur la 1re moitié de la validation, et
+  toutes les familles sont évaluées sur la 2e moitié (177 semaines).
+
+  | Famille | Taux de détection à 0 % | 1 % | 2 % | 5 % | R²_OS moyen à 5 % | IC moyen à 0 % → 5 % |
+  |---|---|---|---|---|---|---|
+  | MIXT (Clark-West) | 0/10 | 3/10 | 6/10 | 5/10 | 0,33 % | −0,008 → 0,080 |
+  | Moyenne des 7 modèles | 0/10 | 0/10 | 0/10 | 1/10 | 0,59 % | 0,007 → 0,079 |
+  | Forêt réglée | 0/10 | 0/10 | 0/10 | 0/10 | −0,03 % | −0,024 → 0,065 |
+  | Réseau MLP-MSE | 0/10 | 0/10 | 0/10 | 0/10 | 0,40 % | −0,003 → 0,081 |
+
+  Méta-classifieur (détection AUC > 0,5 et permutation p < 0,05, 1 000 permutations) : à 0 %, 1/10 du
+  côté achat et 0/10 du côté vente ; à 5 %, 2/10 et 0/10. AUC moyennes : 0,47 à 0,49.
+
+**Lecture :**
+1. **Contrôle négatif réussi.** Sans signal, aucune famille de H1 ne rejette (plus petite valeur p :
+   0,055, pour MIXT), et le méta-classifieur rejette 1 fois sur 20. Avec 10 tirages, ce taux reste
+   imprécis : 0 sur 10 est compatible avec un vrai taux d'au plus 31 % (intervalle exact à 95 %). Le
+   contrôle montre surtout l'absence de faux positif systématique.
+2. **Puissance très faible sur des modèles estimés.** Un signal de 5 % de R², plus de six fois l'effet
+   minimal d'un oracle et bien au-dessus de la prévisibilité connue en change, n'est retrouvé qu'à
+   0,3 % à 0,6 % de R²_OS en moyenne. L'estimation de 33 coefficients (ou d'une forêt, ou d'un réseau)
+   sur quelques centaines de semaines absorbe presque tout le signal. Seul MIXT, avec Clark-West, le
+   détecte une fois sur deux.
+3. **Le classement réagit, l'amplitude beaucoup moins.** L'IC monte nettement avec la force pour les
+   quatre familles (d'environ 0 à 0,08), alors que le R²_OS reste proche de zéro. Les modèles captent le
+   sens et l'ordre du signal, mais leurs prévisions sont trop bruitées en amplitude pour battre la
+   marche aléatoire en erreur quadratique.
+4. **Le méta-classifieur ne voit pas le signal planté.** À 5 %, ses variables (circulaires) ne portent
+   presque rien : le signal planté passe mal à travers MIXT. Sous l'hypothèse nulle, l'AUC moyenne est
+   un peu sous 0,5 (0,47). C'est ce que produit une régression logistique réestimée hors échantillon
+   sur peu de jambes ; la permutation reproduit la même procédure, donc ses valeurs p restent valides
+   (moyenne 0,54). **Une AUC de test légèrement sous 0,5 ne doit donc pas être lue comme un signal
+   inversé.**
+5. **Conséquence pour le rapport :** un non-rejet de H1 ou de H3 sur le test **ne peut pas être lu comme
+   une absence de signal**. Le test compte 260 semaines au lieu de 177, donc sa puissance est un peu
+   plus grande, mais du même ordre.
+
+**Repli du GARCH (A2).** Sur les cibles simulées, qui n'ont plus de regroupement de volatilité, le
+GARCH échoue souvent : en moyenne 117 réestimations sur 354 à 0 % (de 0 à 319 selon le tirage), et 90 à
+5 %. Une réestimation qui échoue garde les derniers paramètres qui ont convergé, comme dans le vrai
+pipeline. Le repli sur l'écart-type, avant toute première convergence, touche au plus 9 semaines à 0 %
+et 15 à 5 %. Ce repli ne concerne que les entrées du méta-classifieur dans les contrôles.
+
+**Note technique :** `environment.json` ne garde que les étapes du dernier lancement
+(`controles`, `synthese`) ; l'étape `emd` a été lancée avant, avec les mêmes versions.
+
 ---
 
 ## 8. Registre des expériences
@@ -1385,6 +1448,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E5 | 5 | LSTM à 5 sorties (grille 2 × 2, 5 graines, réestimé toutes les 52 sem.) contre Ridge de même fréquence | oui : 32 unités, L = 4 | oui, une fois | R²_OS test : LSTM −0,43 %, Ridge −1,10 % ; IC de rang du LSTM ≈ 0 ; Sharpe A1 : LSTM 0,34, Ridge 0,36 (essais n° 28 et 29) | `experiments/E5_lstm/` |
 | E7 | 7 | Paquet pour l'équipe : synthèse, 21 figures, 8 tableaux LaTeX | — | — (aucun calcul nouveau) | — | `docs/SYNTHESE_POUR_EQUIPE.md`, `docs/paquet_equipe/` |
 | E8 | 8 (phase 0.5) | Registre complet des essais : 29 essais d'Anis et de l'ancien projet, 84 d'Ulrich (études U1 à U3, conçues avant de voir le test) | — | déjà vu (aucune nouvelle évaluation) | N = 113 essais pour le Deflated Sharpe | `experiments/E8_registre/` |
+| E9 | 8 (phase 2) | Contrôles du pipeline : effet minimal détectable, vérification des réseaux, signal planté sur `macd` (0, 1, 2, 5 % ; 10 tirages) pour les 4 familles de H1 et le méta-classifieur | — | non (validation seulement) | aucun faux positif de H1 à 0 % ; détection à 5 % : MIXT 5/10, Moyenne 1/10, forêt 0/10, réseau 0/10 | `experiments/E9_controles/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---

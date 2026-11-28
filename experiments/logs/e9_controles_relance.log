@@ -1,0 +1,63 @@
+force 0% tirage 0 : 280 s
+force 0% tirage 1 : 280 s
+force 0% tirage 2 : 293 s
+force 0% tirage 3 : 301 s
+force 0% tirage 4 : 283 s
+force 0% tirage 5 : 282 s
+force 0% tirage 6 : 297 s
+force 0% tirage 7 : 306 s
+force 0% tirage 8 : 318 s
+force 0% tirage 9 : 308 s
+force 1% tirage 0 : 248 s
+force 1% tirage 1 : 257 s
+force 1% tirage 2 : 259 s
+force 1% tirage 3 : 264 s
+force 1% tirage 4 : 249 s
+force 1% tirage 5 : 253 s
+force 1% tirage 6 : 253 s
+force 1% tirage 7 : 254 s
+force 1% tirage 8 : 269 s
+force 1% tirage 9 : 260 s
+force 2% tirage 0 : 251 s
+force 2% tirage 1 : 250 s
+force 2% tirage 2 : 248 s
+force 2% tirage 3 : 247 s
+force 2% tirage 4 : 246 s
+force 2% tirage 5 : 258 s
+force 2% tirage 6 : 257 s
+force 2% tirage 7 : 263 s
+force 2% tirage 8 : 260 s
+force 2% tirage 9 : 260 s
+force 5% tirage 0 : 304 s
+force 5% tirage 1 : 286 s
+force 5% tirage 2 : 295 s
+force 5% tirage 3 : 293 s
+force 5% tirage 4 : 293 s
+force 5% tirage 5 : 298 s
+force 5% tirage 6 : 306 s
+force 5% tirage 7 : 290 s
+force 5% tirage 8 : 300 s
+force 5% tirage 9 : 295 s
+       famille  force  tirages  puissance  R2_OS_moyen  IC_moyen
+  Foret_reglee   0.00       10        0.0    -0.015089 -0.024463
+  Foret_reglee   0.01       10        0.0    -0.004584  0.007571
+  Foret_reglee   0.02       10        0.0    -0.007005  0.055819
+  Foret_reglee   0.05       10        0.0    -0.000274  0.064576
+          MIXT   0.00       10        0.0    -0.007712 -0.008192
+          MIXT   0.01       10        0.3    -0.002883 -0.006723
+          MIXT   0.02       10        0.6     0.000032  0.058418
+          MIXT   0.05       10        0.5     0.003338  0.080000
+       Moyenne   0.00       10        0.0    -0.003843  0.006780
+       Moyenne   0.01       10        0.0     0.001783  0.001525
+       Moyenne   0.02       10        0.0     0.003241  0.059718
+       Moyenne   0.05       10        0.1     0.005935  0.078814
+Reseau_MLP_MSE   0.00       10        0.0    -0.003913 -0.002768
+Reseau_MLP_MSE   0.01       10        0.0    -0.002714  0.014068
+Reseau_MLP_MSE   0.02       10        0.0     0.000800  0.066271
+Reseau_MLP_MSE   0.05       10        0.0     0.004030  0.081469
+             AUC_moyenne  detection
+force cote                         
+0.00  Long      0.472522        0.1
+      Short     0.467996        0.0
+0.05  Long      0.491899        0.2
+      Short     0.465936        0.0
