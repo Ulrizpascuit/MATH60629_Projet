@@ -347,3 +347,35 @@ n'a été lue. Choix d'Anis.
    validation. L'ancien projet faisait un passage séparé sur le test, avec un départ à froid de
    l'optimiseur. Le script final rapporte l'écart maximal entre les deux séries de prévisions du test,
    et le Sharpe S3 peut différer un peu de 0,88.
+
+### A6 — 28 novembre 2026 : mise en œuvre des analyses de robustesse (section 8)
+**Ce qui avait été calculé à ce moment :** E9 (avec sa relance) et la répétition E10 sur la validation.
+Aucune variante de robustesse n'avait été calculée, et aucune semaine de test n'a été lue. Choix d'Anis.
+
+Principe commun : les choix (MIXT par devise, schéma de λ, réglage de la forêt, configuration du réseau)
+sont **ceux de la période de sélection** et ne sont jamais refaits. Seuls les éléments touchés par une
+variante sont recalculés. La courbe montre, pour chaque variante, le R²<sub>OS</sub> des 4 familles de
+H1 et le Sharpe de S3, de la chaîne réseau sans filtre et de la chaîne réseau avec le méta-classifieur,
+avec leurs intervalles à 95 % (bootstrap par blocs de 8 semaines, sauf pour l'analyse 5).
+
+1. **Une devise retirée.** Les modèles par devise gardent leurs prévisions. Le réseau, entraîné sur les
+   devises ensemble, est réentraîné sur les 4 autres (10 graines). La stratégie choisit parmi 4 devises,
+   et le méta-classifieur est réentraîné sur les jambes à 4 devises de la période de sélection.
+2. **Bruit de 10 %.** L'écart-type de chaque variable est calculé, par devise, sur l'entraînement
+   initial (lignes 0 à 528) : il n'utilise aucune information future. Un tirage, graine 123, pour chaque
+   matrice d'entrées (15 variables par devise, 33 variables du panel). Les cibles, la volatilité de
+   normalisation et le GARCH ne changent pas. Tous les modèles utiles sont réestimés.
+3. **Deux moitiés.** La période évaluée est coupée en deux moitiés égales, sans réestimation.
+4. **Début de la validation.** La validation (période de sélection) commence à la ligne 441, 529 ou 618,
+   soit 50 %, 60 % ou 70 % des 883 semaines hors test. MIXT, le GARCH et le réseau sont recalculés depuis
+   ce début ; le méta-classifieur est entraîné sur les jambes de cette période. Les modèles par devise
+   réestimés chaque semaine donnent les mêmes prévisions sur la période évaluée.
+5. **Blocs de 4, 8 ou 16 semaines.** Seuls les intervalles changent.
+6. **Seuil τ** de 0,45 à 0,55, le même des deux côtés, pour S3 et la chaîne réseau avec filtre.
+7. **Les 11 variables de taux décalées d'une semaine** (`docs/AUDIT_FUITES.md`) : les 6 du jeu de 15
+   variables par devise, et les 11 du panel de 33 variables. Chaque colonne prend la valeur de la semaine
+   précédente ; la première semaine garde sa valeur. Tous les modèles utiles sont réestimés.
+
+**Deflated Sharpe avec les variantes (section 7) :** N = 121 plus le nombre de stratégies de variantes
+distinctes. Une variante dont les rendements sont identiques à ceux de la version de base n'est pas
+comptée. La variance des Sharpe inclut alors les variantes.
