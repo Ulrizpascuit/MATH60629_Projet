@@ -1569,6 +1569,20 @@ sur la 2e moitié (177 semaines). Seuls les éléments touchés par une variante
    lectures restent possibles : une information qui n'était pas vraiment disponible, ou une information
    réelle que le décalage retire. Les intervalles de chaque variante se recouvrent, et l'écart n'est pas
    testé. Le Sharpe, lui, ne baisse pas (S3 0,86). **Le rapport devra le dire, avec le chiffre du test.**
+   **Écart apparié (A7, calculé après le commit de l'amendement)** : R²_OS(base) − R²_OS(taux décalés),
+   en points de pourcentage, intervalle à 95 % par bootstrap apparié :
+
+   | Famille | Écart | IC à 95 % |
+   |---|---|---|
+   | MIXT | 3,10 | [−2,00 ; 7,40] |
+   | Moyenne | 2,12 | [−1,19 ; 4,60] |
+   | Forêt réglée | 1,45 | [−0,93 ; 3,19] |
+   | Réseau | 0,95 | [−0,50 ; 1,96] |
+
+   Les 4 écarts sont positifs, mais aucun intervalle n'exclut zéro sur 177 semaines. Les 4 familles
+   utilisent les mêmes variables : 4 signes identiques ne sont donc pas 4 indices indépendants.
+   L'écart est cohérent avec une petite part de précision venant des taux du jour, mais ce n'est pas
+   établi. Le test (260 semaines) donnera le chiffre à rapporter.
 2. **Instabilité dans le temps.** Les 4 familles et les 3 stratégies sont négatives sur la 1re moitié et
    positives sur la 2e. La performance dépend fortement de la sous-période.
 3. **Le méta-classifieur dépend de sa période d'entraînement.** Avec MIXT et le GARCH identiques, S3

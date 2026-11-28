@@ -1,0 +1,24 @@
+{
+ "secondes": 9,
+ "deflated_sharpe": {
+  "N_sans_variantes": 121,
+  "DSR_sans_variantes": 0.09999407154108791,
+  "SR0_annualise_sans": 0.9669078182565963,
+  "variantes_distinctes": 35,
+  "N_avec_variantes": 156,
+  "DSR_avec_variantes": 0.0907538319926599,
+  "SR0_annualise_avec": 0.9936565235107478
+ },
+ "ecarts_base_vs_evaluation": {
+  "R2_OS MIXT": 0.0,
+  "R2_OS Moyenne": 0.0,
+  "R2_OS Foret_reglee": 0.0,
+  "R2_OS Reseau": 0.0,
+  "Sharpe S3": 0.0,
+  "Sharpe Reseau sans filtre": 0.0,
+  "Sharpe Reseau meta": 0.0
+ },
+ "ecart_reseau_reentraine_5_devises": {
+  "mlp_mse": 0.0
+ }
+}
