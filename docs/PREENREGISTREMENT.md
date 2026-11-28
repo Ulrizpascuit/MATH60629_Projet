@@ -317,3 +317,33 @@ R²<sub>OS</sub>. Choix d'Anis, sans lien avec un résultat de test :
 - **la chaîne réseau** garde la règle de la section 2 (meilleur IC parmi les 4 familles) ;
 - sur toute la validation, les deux règles donnent le **MLP à perte MSE** : rien ne change pour le test
   final. La répétition le vérifie.
+
+### A5 — 28 novembre 2026 : test secondaire de H1 sur l'IC, contrôles refaits, convention du GARCH
+**Ce qui avait été calculé à ce moment :** les contrôles de la phase 2 (E9) et la répétition générale de
+la phase 3 sur la validation (E10). Les IC de la répétition étaient donc connus ; aucune semaine de test
+n'a été lue. Choix d'Anis.
+
+1. **Test secondaire de H1 sur l'IC de rang.**
+   - **Raison :** la stratégie n'utilise que l'ordre des 5 devises (achat de la plus haute, vente de la
+     plus basse). La phase 2 (données simulées) montre que l'IC réagit au signal planté alors que le
+     R²<sub>OS</sub> reste proche de zéro.
+   - **Statistique :** pour chacune des 4 familles de H1 (prévision r̂ de H1, le réseau étant celui de
+     A4), IC de Spearman de chaque semaine entre r̂ et les rendements réalisés des 5 devises ; t de la
+     moyenne avec l'erreur type de Newey-West (section 5), loi normale, unilatéral (H1 : IC moyen > 0).
+     Une semaine où l'IC n'est pas défini (prévisions toutes égales) compte pour 0, comme dans le
+     tableau commun.
+   - **Correction :** Holm sur les 4 familles. Le test est **secondaire** : il ne change ni H1 ni son
+     critère (R²<sub>OS</sub>).
+2. **Contrôles de la phase 2 refaits.** La première exécution calculait le Clark-West de MIXT avec une
+   erreur type simple, et non celle de Newey-West de la section 5. Diebold-Mariano était déjà conforme.
+   - Le script est relancé avec `stats_communes.py`, mêmes graines et même plan ;
+   - les prévisions de chaque tirage sont gardées, ce qui permet de recalculer toute statistique ;
+   - le test IC du point 1 est ajouté aux taux de détection, ce qui donne son taux de faux positifs à
+     0 % et sa puissance ;
+   - les deux versions du Clark-West sont rapportées ; les résultats de la première exécution restent
+     dans l'historique git (commit ee5b610).
+3. **Convention du GARCH au test.** Le GARCH est calculé en **un seul passage** sur les lignes 529 à 1142,
+   comme dans la répétition : la première semaine de test part des paramètres de la dernière semaine de
+   validation. L'ancien projet faisait un passage séparé sur le test, avec un départ à froid de
+   l'optimiseur. Le script final rapporte l'écart maximal entre les deux séries de prévisions du test,
+   et le Sharpe S3 peut différer un peu de 0,88.

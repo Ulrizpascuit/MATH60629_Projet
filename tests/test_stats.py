@@ -91,3 +91,17 @@ def test_fiabilite():
     g = sc.fiabilite(prob, ev, groupes=5)
     assert [x["n"] for x in g] == [2] * 5
     assert [x["frequence"] for x in g] == [0, 0, 0.5, 1, 1]
+
+
+def test_h1_ic_amendement_a5():
+    # p = 1 − Φ(t) ; Holm sur les 4 familles ; la famille réseau est celle de A4
+    import pandas as pd
+    import evaluation_finale as ef
+    tab = pd.DataFrame({"Modele": ["MIXT", "Moyenne", "Foret_reglee", "Reseau_mlp_mse", "Reseau_mlp_rank"],
+                        "IC_moyen": [0.05, 0.02, -0.01, 0.03, 0.9],
+                        "IC_t_NW": [2.326348, 1.0, -1.0, 1.644854, 9.0]})
+    out = ef.h1_ic({"choix": {"reseau_h1": "mlp_mse"}}, tab)
+    assert list(out.Modele) == ["MIXT", "Moyenne", "Foret_reglee", "Reseau_mlp_mse"]
+    assert out.p_unilateral.tolist() == pytest.approx([0.01, 0.158655, 0.841345, 0.05], abs=1e-5)
+    assert out.p_Holm.tolist() == pytest.approx([0.04, 0.31731, 0.841345, 0.15], abs=1e-5)
+    assert out.IC_positif.tolist() == [True, False, False, False]

@@ -130,6 +130,21 @@ def h1(R, tab):
     return out
 
 
+def h1_ic(R, tab):
+    """Test secondaire de H1 sur l'IC de rang (amendement A5, point 1) : t de Newey-West de l'IC
+    hebdomadaire moyen de r̂, loi normale, unilatéral (IC > 0), Holm sur les 4 familles."""
+    fam = {"MIXT": "MIXT", "Moyenne": "Moyenne", "Foret_reglee": "Foret_reglee",
+           "Reseau_principal": f"Reseau_{R['choix']['reseau_h1']}"}
+    t = tab.set_index("Modele")
+    out = pd.DataFrame([{"Famille": f, "Modele": m, "IC_moyen": t.loc[m, "IC_moyen"],
+                         "t_NW": t.loc[m, "IC_t_NW"],
+                         "p_unilateral": float(1 - stats.norm.cdf(t.loc[m, "IC_t_NW"]))}
+                        for f, m in fam.items()])
+    out["p_Holm"] = sc.holm(out.p_unilateral)
+    out["IC_positif"] = (out.IC_moyen > 0) & (out.p_Holm < 0.05)
+    return out
+
+
 def h1_secondaire(R):
     """Détail par devise des 4 familles (Clark-West ou Diebold-Mariano par devise)."""
     P = R["P"]
@@ -415,6 +430,7 @@ def evaluer(R):
     out = {}
     out["precision"] = tableau_precision(R, idx)
     out["h1"] = h1(R, out["precision"])
+    out["h1_ic"] = h1_ic(R, out["precision"])
     out["h1_devises"] = h1_secondaire(R)
     out["h2"], out["h2_devises"] = h2(R)
     combos, sorties, out["ablation"], out["escalier"], out["effets"] = ablation(R, idx)
