@@ -1385,7 +1385,7 @@ semaine de test n'est lue. Deux amendements datés (A1 et A2 du pré-enregistrem
 
   | Famille | Taux de détection à 0 % | 1 % | 2 % | 5 % | R²_OS moyen à 5 % | IC moyen à 0 % → 5 % |
   |---|---|---|---|---|---|---|
-  | MIXT (Clark-West) | 0/10 | 3/10 | 6/10 | 5/10 | 0,33 % | −0,008 → 0,080 |
+  | MIXT (Clark-West, Newey-West) | 0/10 | 2/10 | 6/10 | 6/10 | 0,33 % | −0,008 → 0,080 |
   | Moyenne des 7 modèles | 0/10 | 0/10 | 0/10 | 1/10 | 0,59 % | 0,007 → 0,079 |
   | Forêt réglée | 0/10 | 0/10 | 0/10 | 0/10 | −0,03 % | −0,024 → 0,065 |
   | Réseau MLP-MSE | 0/10 | 0/10 | 0/10 | 0/10 | 0,40 % | −0,003 → 0,081 |
@@ -1416,6 +1416,45 @@ semaine de test n'est lue. Deux amendements datés (A1 et A2 du pré-enregistrem
 5. **Conséquence pour le rapport :** un non-rejet de H1 ou de H3 sur le test **ne peut pas être lu comme
    une absence de signal**. Le test compte 260 semaines au lieu de 177, donc sa puissance est un peu
    plus grande, mais du même ordre.
+
+**Relance des contrôles (amendement A5).** La première exécution calculait le Clark-West de MIXT
+avec une erreur type simple, et non celle de Newey-West prévue à la section 5. Les contrôles ont été
+relancés avec `stats_communes.py`, avec les mêmes graines ; le tableau ci-dessus donne les nouveaux
+chiffres. Les prévisions de chaque tirage sont maintenant gardées dans
+`experiments/E9_controles/series_h1.npz` : 2e moitié de la validation, 177 semaines × 5 devises, clés
+`force{i}_tirage{j}_{y|MIXT|Moyenne|Foret_reglee|Reseau_MLP_MSE}`, avec les forces dans `forces`.
+Un R²_OS recalculé à partir de ce fichier redonne la valeur du CSV à l'identique.
+- **Reproductibilité exacte.** Pour les 160 lignes (4 forces × 10 tirages × 4 familles), le R²_OS,
+  l'IC, l'ancien Clark-West et le Diebold-Mariano redonnent les valeurs de la première exécution, à
+  10⁻¹⁶ près ; les résultats du méta-classifieur sont identiques au fichier près.
+- **Effet de Newey-West sur MIXT :** négligeable. Le rapport médian des valeurs p (Newey-West / simple)
+  est 0,998. Deux tirages changent de côté du seuil : à 1 %, un tirage n'est plus détecté
+  (p 0,040 → 0,069) ; à 5 %, un tirage l'est (0,075 → 0,027). Le total reste 14 détections sur 40.
+  Ancienne ligne : 0/10, 3/10, 6/10, 5/10.
+- **Test secondaire sur l'IC (A5, point 1).** Taux de détection (IC > 0 et p < 5 %, avant correction) :
+
+  | Famille | 0 % | 1 % | 2 % | 5 % |
+  |---|---|---|---|---|
+  | MIXT | 0/10 | 1/10 | 6/10 | 7/10 |
+  | Moyenne des 7 modèles | 2/10 | 1/10 | 3/10 | 7/10 |
+  | Forêt réglée | 0/10 | 0/10 | 4/10 | 5/10 |
+  | Réseau MLP-MSE | 1/10 | 1/10 | 4/10 | 7/10 |
+
+  Avec la correction de Holm sur les 4 familles, comme le prévoit A5, au moins une famille rejette
+  dans 1 tirage sur 10 à 0 % (contre 0/10 pour le test du R²_OS), et dans 6 tirages sur 10 à 5 %
+  (contre 5/10).
+
+**Lecture de la relance :**
+1. **Le test sur l'IC est beaucoup plus puissant pour trois familles sur quatre.** À 5 %, il détecte le
+   signal 7 fois sur 10 pour la Moyenne et le réseau, et 5 fois sur 10 pour la forêt, contre 1, 0 et 0
+   pour le test du R²_OS. Pour MIXT, les deux tests sont proches (7 contre 6). Cela confirme la raison
+   de A5 : les modèles estimés captent l'ordre des devises mieux que l'amplitude.
+2. **Son taux de faux positifs est imprécis.** Sans correction, il y a 3 rejets sur 40 à 0 % (7,5 %,
+   intervalle de Wilson [2,6 % ; 19,9 %]), ce qui est compatible avec 5 %. L'unique rejet après Holm
+   vient du tirage n° 7, où la Moyenne et le réseau rejettent ensemble : ce tirage de bruit permuté
+   contient par hasard un ordre que plusieurs familles retrouvent. Les familles ne sont donc pas
+   indépendantes, et 10 tirages ne suffisent pas à mesurer le taux de faux positifs avec précision.
+   C'est une raison de plus pour garder ce test secondaire.
 
 **Repli du GARCH (A2).** Sur les cibles simulées, qui n'ont plus de regroupement de volatilité, le
 GARCH échoue souvent : en moyenne 117 réestimations sur 354 à 0 % (de 0 à 319 selon le tirage), et 90 à
@@ -1514,7 +1553,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E5 | 5 | LSTM à 5 sorties (grille 2 × 2, 5 graines, réestimé toutes les 52 sem.) contre Ridge de même fréquence | oui : 32 unités, L = 4 | oui, une fois | R²_OS test : LSTM −0,43 %, Ridge −1,10 % ; IC de rang du LSTM ≈ 0 ; Sharpe A1 : LSTM 0,34, Ridge 0,36 (essais n° 28 et 29) | `experiments/E5_lstm/` |
 | E7 | 7 | Paquet pour l'équipe : synthèse, 21 figures, 8 tableaux LaTeX | — | — (aucun calcul nouveau) | — | `docs/SYNTHESE_POUR_EQUIPE.md`, `docs/paquet_equipe/` |
 | E8 | 8 (phase 0.5) | Registre complet des essais : 29 essais d'Anis et de l'ancien projet, 84 d'Ulrich (études U1 à U3, conçues avant de voir le test) | — | déjà vu (aucune nouvelle évaluation) | N = 113 essais pour le Deflated Sharpe | `experiments/E8_registre/` |
-| E9 | 8 (phase 2) | Contrôles du pipeline : effet minimal détectable, vérification des réseaux, signal planté sur `macd` (0, 1, 2, 5 % ; 10 tirages) pour les 4 familles de H1 et le méta-classifieur | — | non (validation seulement) | aucun faux positif de H1 à 0 % ; détection à 5 % : MIXT 5/10, Moyenne 1/10, forêt 0/10, réseau 0/10 | `experiments/E9_controles/` |
+| E9 | 8 (phase 2) | Contrôles du pipeline : effet minimal détectable, vérification des réseaux, signal planté sur `macd` (0, 1, 2, 5 % ; 10 tirages) pour les 4 familles de H1 et le méta-classifieur | — | non (validation seulement) | aucun faux positif de H1 à 0 % ; détection à 5 % : MIXT 6/10, Moyenne 1/10, forêt 0/10, réseau 0/10 (Clark-West refait avec Newey-West, A5) ; test IC à 5 % : 7, 7, 5, 7 sur 10 | `experiments/E9_controles/` |
 | E10 | 8 (phase 3) | Répétition générale du script final : choix sur la 1re moitié de la validation, évaluation sur la 2e (177 semaines) ; vérification croisée avec E0, E1.2, E1.3 et les choix de la section 2 | oui (1re moitié, règles de la section 2) | non (validation seulement) | vérification identique ; aucune hypothèse soutenue ; S3 : Sharpe 0,34, DSR 0,10, placebo p = 0,23 | `experiments/E10_repetition/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
