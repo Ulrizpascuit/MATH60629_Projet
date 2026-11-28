@@ -957,9 +957,6 @@ flowchart LR
 - Quand plusieurs variantes de stratégie sont essayées, le meilleur Sharpe observé est biaisé vers le
   haut ; le *Deflated Sharpe Ratio* corrige ce biais en tenant compte du nombre d'essais (Bailey et López
   de Prado, 2014).
-- Pour comparer plusieurs modèles sans en désigner un seul gagnant, l'ensemble de confiance de modèles
-  (*Model Confidence Set*) retient tous ceux qui ne sont pas statistiquement battus (Hansen, Lunde et
-  Nason, 2011).
 
 **Règles fixées avant les calculs (pré-enregistrement).** À ce stade, les résultats de test des
 étapes 1 à 3 ont déjà été vus. Pour ne pas choisir une « meilleure chaîne » après coup, l'ablation est
@@ -1209,7 +1206,7 @@ La carte de la littérature, prête pour la section « travaux reliés » du rap
 Chaque étape terminée compare son résultat à la littérature citée.
 
 **Vérifications faites.**
-- **Les 75 références de la bibliographie sont toutes vérifiées.** 42 ont été comparées aux
+- **Les 74 références de la bibliographie sont toutes vérifiées.** 41 ont été comparées aux
   métadonnées officielles de Crossref : titre, auteurs, revue, volume, numéro, pages et DOI. 30 ont été
   vérifiées sur le site de la revue, de la conférence ou d'un dépôt reconnu (JMLR, NeurIPS, arXiv, NBER,
   CEPR, RePEc), surtout des publications sans DOI Crossref. Les 3 dernières sont des manuels. Les
@@ -1330,6 +1327,24 @@ en état, les 22 passent. `pytest` (9.2.0) a été ajouté à `requirements-lock
   méta-classifieur, moyenne mobile centrée). Chacune a fait échouer au moins un test. Le code a été remis
   en état, et les 41 tests du projet passent.
 
+**Phase 0.5 — Registres et texte ☑.** La phase 0 est terminée.
+- **Registre complet des essais** (`experiments/E8_registre/registre_essais.csv`, produit par
+  `Code/experiments/e8_registre.py`). Il contient une ligne par stratégie dont le Sharpe de test a été
+  calculé dans le projet, avec son auteur, son étude, sa règle de décision et les mentions « conçue
+  avant de voir le test » et « test déjà vu ». Le script ne lit que les colonnes d'identification des
+  fichiers de résultats : aucune valeur de test n'a été chargée.
+- **Nouveau compte : N = 113 essais.** Ce sont les 29 essais déjà comptés (ancien projet 13, E2.2 10,
+  E4 4, E5 2) et 84 essais d'Ulrich : réseaux 8, ablation 6, méta-classifieur sur les réseaux 2, grands
+  mouvements 16, abstention 4, réseau factorisé 48. Une règle de décision différente produit une
+  stratégie différente, donc un essai de plus. Les 5 versions « 33 variables » de l'ablation d'Ulrich
+  répètent ses résultats principaux : ce sont des doublons, inscrits au registre mais non recomptés.
+- **Registre des décisions** ([`docs/REGISTRE_DECISIONS.md`](REGISTRE_DECISIONS.md)) : chaque choix du
+  projet final y est justifié par la littérature, la validation ou l'organisation, jamais par le test,
+  et un coéquipier le relit. Sept décisions y sont déjà inscrites (DF-01 à DF-07).
+- **Texte mis en accord avec le code :** la mention du *Model Confidence Set* (Hansen, Lunde et Nason,
+  2011), citée à l'étape 4 mais jamais appliquée, est retirée, ainsi que sa référence. Holm et
+  Diebold-Mariano couvrent déjà ces comparaisons. La bibliographie compte maintenant 74 références.
+
 ---
 
 ## 8. Registre des expériences
@@ -1351,6 +1366,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E4 | 4 | Ablation A0 → A3 pour la chaîne d'origine (principale) et la chaîne mise à jour (moyenne + HAR, exploratoire) ; placebos, IC à 95 %, DSR (N = 29), rendements par année, part du financement | oui : moyenne choisie par validation emboîtée | oui, une fois | A3 origine 0,88 (IC [0,09 ; 1,83], placebo p = 0,117, DSR 0,77) ; A3 mise à jour 0,74 (placebo p = 0,48) | `experiments/E4_ablation/` |
 | E5 | 5 | LSTM à 5 sorties (grille 2 × 2, 5 graines, réestimé toutes les 52 sem.) contre Ridge de même fréquence | oui : 32 unités, L = 4 | oui, une fois | R²_OS test : LSTM −0,43 %, Ridge −1,10 % ; IC de rang du LSTM ≈ 0 ; Sharpe A1 : LSTM 0,34, Ridge 0,36 (essais n° 28 et 29) | `experiments/E5_lstm/` |
 | E7 | 7 | Paquet pour l'équipe : synthèse, 21 figures, 8 tableaux LaTeX | — | — (aucun calcul nouveau) | — | `docs/SYNTHESE_POUR_EQUIPE.md`, `docs/paquet_equipe/` |
+| E8 | 8 (phase 0.5) | Registre complet des essais : 29 essais d'Anis et de l'ancien projet, 84 d'Ulrich (études U1 à U3, conçues avant de voir le test) | — | déjà vu (aucune nouvelle évaluation) | N = 113 essais pour le Deflated Sharpe | `experiments/E8_registre/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---
@@ -1578,7 +1594,6 @@ Dans le texte, « ESL » désigne Hastie, Tibshirani et Friedman (2009).
 | Bailey, D. H. et López de Prado, M. (2014). The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality. *Journal of Portfolio Management*, 40(5), 94–107. doi:10.3905/jpm.2014.40.5.094 | en ligne |
 | Clark, T. E. et West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. *Journal of Econometrics*, 138(1), 291–311. doi:10.1016/j.jeconom.2006.05.023 | Crossref |
 | Diebold, F. X. et Mariano, R. S. (1995). Comparing predictive accuracy. *Journal of Business & Economic Statistics*, 13(3), 253–263. doi:10.1080/07350015.1995.10524599 | Crossref |
-| Hansen, P. R., Lunde, A. et Nason, J. M. (2011). The model confidence set. *Econometrica*, 79(2), 453–497. doi:10.3982/ECTA5771 | Crossref |
 | Harvey, D., Leybourne, S. et Newbold, P. (1997). Testing the equality of prediction mean squared errors. *International Journal of Forecasting*, 13(2), 281–291. doi:10.1016/S0169-2070(96)00719-4 | Crossref |
 | Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70. (JSTOR 4615733) | en ligne |
 | Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *Annals of Statistics*, 17(3), 1217–1241. doi:10.1214/aos/1176347265 | Crossref |
