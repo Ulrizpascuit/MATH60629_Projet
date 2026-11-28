@@ -1531,6 +1531,53 @@ exactement comme le script final le fera avec toute la validation et le test.
 Aucune réestimation du GARCH n'a échoué. Le DSR de la répétition utilise la dispersion des Sharpe de la
 répétition (A3, point 10) : c'est une vérification du code, pas un résultat.
 
+**Phase 4 — Analyses de robustesse sur la validation ☑.** Code dans `Code/experiments/robustesse.py`
+(réutilisé tel quel par le script final), script `e11_robustesse.py`, résultats dans
+`experiments/E11_robustesse/`. L'amendement A6 et le code ont été commités avant tout résultat (commit
+925af10). Durée : 45 minutes.
+
+Plan : les choix de la 1re moitié de la validation (E10) sont imposés à chaque variante, qui est évaluée
+sur la 2e moitié (177 semaines). Seuls les éléments touchés par une variante sont recalculés.
+
+- **Contrôles réussis.** La version de base redonne exactement les chiffres de E10 (écart 0 pour les 7
+  mesures). Réentraîné sur les 5 devises par le chemin des variantes, le réseau redonne celui de base
+  (écart 0). Le GARCH ne dépend presque pas de son point de départ : partir de la ligne 441 ou 618 au
+  lieu de 529 change ses prévisions d'au plus 1,3 × 10⁻⁷ en relatif. **Cela règle le point 3 de A5 :**
+  le passage unique du GARCH au test ne changera pas S3.
+- **Courbe de spécification** (`fig_courbe_specification.png`). R²_OS en %, Sharpe annualisés :
+
+  | Variante | MIXT | Moyenne | Forêt | Réseau | S3 | Réseau sans filtre | Réseau + méta |
+  |---|---|---|---|---|---|---|---|
+  | Base | −1,85 | 2,38 | −0,36 | 0,68 | 0,34 | 0,15 | 0,40 |
+  | Devise retirée (min ; max) | −3,40 ; 0,34 | 1,75 ; 3,04 | −0,74 ; 0,12 | 0,58 ; 2,27 | −0,06 ; 0,84 | −0,35 ; 0,71 | −0,46 ; 0,92 |
+  | Bruit de 10 % | −1,74 | 2,33 | −0,67 | 0,49 | 0,20 | 0,01 | −0,21 |
+  | Taux décalés d'une semaine | −4,94 | 0,26 | −1,81 | −0,27 | 0,86 | 0,63 | 0,37 |
+  | 1re moitié | −8,26 | 0,81 | −3,01 | −0,95 | −0,74 | −0,55 | −0,52 |
+  | 2e moitié | 1,92 | 3,31 | 1,20 | 1,64 | 0,99 | 0,69 | 1,28 |
+  | Validation à 50 % | = | = | = | 0,39 | 0,32 | 0,10 | −0,07 |
+  | Validation à 70 % | = | = | = | 0,40 | −0,24 | 0,15 | −0,19 |
+  | τ de 0,45 à 0,55 (min ; max) | | | | | 0,34 ; 0,53 | | −0,05 ; 0,50 |
+
+  « = » : identique à la base par construction (modèles par devise réestimés chaque semaine). Les blocs
+  de 4 ou 16 semaines ne changent que les intervalles, et aucune conclusion.
+- **Deflated Sharpe de S3 :** 0,100 avec N = 121 ; 0,091 avec N = 156 (35 variantes distinctes).
+
+**Lecture :**
+1. **Les variables de taux douteuses portent une partie de la précision.** Les décaler d'une semaine
+   fait baisser le R²_OS des 4 familles, dans le même sens : de 2,1 points pour la Moyenne, de 3,1 pour
+   MIXT. C'est le risque relevé par l'audit des fuites (valeur du jeudi publiée le lendemain). Deux
+   lectures restent possibles : une information qui n'était pas vraiment disponible, ou une information
+   réelle que le décalage retire. Les intervalles de chaque variante se recouvrent, et l'écart n'est pas
+   testé. Le Sharpe, lui, ne baisse pas (S3 0,86). **Le rapport devra le dire, avec le chiffre du test.**
+2. **Instabilité dans le temps.** Les 4 familles et les 3 stratégies sont négatives sur la 1re moitié et
+   positives sur la 2e. La performance dépend fortement de la sous-période.
+3. **Le méta-classifieur dépend de sa période d'entraînement.** Avec MIXT et le GARCH identiques, S3
+   varie de −0,24 (validation à 70 %) à 0,34 (60 %). La chaîne réseau avec filtre varie de la même façon.
+4. **L'univers compte.** Selon la devise retirée, S3 va de −0,06 à 0,84. Tous ces écarts restent dans
+   les intervalles de la base, très larges sur 177 semaines.
+5. **Le bruit de 10 % change peu la précision**, mais fait baisser toutes les stratégies (S3 0,20,
+   chaîne réseau + méta −0,21) : les décisions de trading sont plus fragiles que les prévisions.
+
 ---
 
 ## 8. Registre des expériences
@@ -1555,6 +1602,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E8 | 8 (phase 0.5) | Registre complet des essais : 29 essais d'Anis et de l'ancien projet, 84 d'Ulrich (études U1 à U3, conçues avant de voir le test) | — | déjà vu (aucune nouvelle évaluation) | N = 113 essais pour le Deflated Sharpe | `experiments/E8_registre/` |
 | E9 | 8 (phase 2) | Contrôles du pipeline : effet minimal détectable, vérification des réseaux, signal planté sur `macd` (0, 1, 2, 5 % ; 10 tirages) pour les 4 familles de H1 et le méta-classifieur | — | non (validation seulement) | aucun faux positif de H1 à 0 % ; détection à 5 % : MIXT 6/10, Moyenne 1/10, forêt 0/10, réseau 0/10 (Clark-West refait avec Newey-West, A5) ; test IC à 5 % : 7, 7, 5, 7 sur 10 | `experiments/E9_controles/` |
 | E10 | 8 (phase 3) | Répétition générale du script final : choix sur la 1re moitié de la validation, évaluation sur la 2e (177 semaines) ; vérification croisée avec E0, E1.2, E1.3 et les choix de la section 2 | oui (1re moitié, règles de la section 2) | non (validation seulement) | vérification identique ; aucune hypothèse soutenue ; S3 : Sharpe 0,34, DSR 0,10, placebo p = 0,23 | `experiments/E10_repetition/` |
+| E11 | 8 (phase 4) | Analyses de robustesse de la section 8 (7 analyses, 20 variantes) sur la 2e moitié de la validation, choix de la 1re moitié imposés (A6) | — (choix imposés) | non (validation seulement) | taux décalés : R²_OS plus bas pour les 4 familles (Moyenne 2,38 → 0,26 %) ; DSR de S3 0,100 (N = 121), 0,091 (N = 156) | `experiments/E11_robustesse/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---
