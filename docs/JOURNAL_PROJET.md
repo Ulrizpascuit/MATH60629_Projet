@@ -1311,6 +1311,25 @@ une seule des deux conditions est remplie. Pour s'assurer que ces tests ont un v
 détection, la protection a été volontairement cassée : 16 tests sur 22 ont alors échoué. Après remise
 en état, les 22 passent. `pytest` (9.2.0) a été ajouté à `requirements-lock.txt`.
 
+**Phase 0.4 — Audit des fuites d'information ☑.** Le détail est dans
+[`docs/AUDIT_FUITES.md`](AUDIT_FUITES.md).
+- **Relecture du code** des deux projets, aux endroits où une fuite est possible : alignement
+  hebdomadaire, volatilité réalisée, variables, cible, découpage, modèles en fenêtre croissante, GARCH,
+  HAR, MIXT, méta-classifieur, réseaux, LSTM. **Aucune fuite du futur.** Deux validations croisées
+  mélangent des semaines voisines *dans le passé* : celle de λ (point P1, étudiée à l'étape 1.2) et la
+  `RidgeCV` d'Ulrich, qui sera remplacée par une validation temporelle à la phase 3.
+- **Fiche par variable** (33 variables) : 22 sont connues avec certitude à la clôture du jeudi t. Les
+  **11 variables dérivées des taux d'intérêt** sont douteuses. Leur valeur du jour t est calculée à la
+  clôture de t, mais elle est souvent publiée le jour ouvrable suivant (délai à confirmer source par
+  source). Comme le prévoit le guide, leur effet sera mesuré en les décalant d'une semaine. Cette
+  analyse est **ajoutée à la liste fermée de robustesse**, qui sera pré-enregistrée à la phase 1.
+- **19 tests de « perturbation du futur »** (`tests/test_non_fuite.py`), sur données simulées. Chacun
+  remplace au hasard tout ce qui suit une date t, puis vérifie que la valeur calculée à t ne change pas.
+  **Pouvoir de détection vérifié :** six fuites ont été introduites volontairement, une à la fois
+  (standardisation sur toutes les semaines, modèle entraîné avec la semaine prévue, GARCH, HAR,
+  méta-classifieur, moyenne mobile centrée). Chacune a fait échouer au moins un test. Le code a été remis
+  en état, et les 41 tests du projet passent.
+
 ---
 
 ## 8. Registre des expériences
