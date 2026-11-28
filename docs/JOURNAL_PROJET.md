@@ -1253,14 +1253,21 @@ Chaque étape terminée compare son résultat à la littérature citée.
 Cette étape suit le guide de travail final (phases 0 à 7). Le travail se fait sur la branche locale
 `projet-final`, créée à partir de la branche `Anis` (V1), qui reste inchangée comme point de référence.
 
-**Phase 0.1 — Fusion ☑ (reste : le brouillon `latex/main.tex` d'Ulrich).** La branche `main`
+**Phase 0.1 — Fusion ☑.** La branche `main`
 (commit 84d5234, trois études de réseaux de neurones) a été fusionnée dans `projet-final` (commit
 dacb569). La fusion se fait sans conflit et n'ajoute que des fichiers d'Ulrich : son code, ses fichiers
 en cache (`Data/Models/nn/`) et ses tableaux (`outputs/nn/`). Seuls le README (section sur les réseaux)
 et `requirements.txt` (ajout de torch, déjà présent dans `requirements-lock.txt`) sont complétés. Aucun
 fichier de la V1 n'est touché. Tout le code compile, et les modules des deux projets se chargent dans
-l'environnement de l'étude. Le dossier `latex/` étant ignoré par git, ajouter le brouillon d'Ulrich
-demandera une exception dans le `.gitignore`.
+l'environnement de l'étude.
+
+Le rapport vit dans le projet Overleaf de l'équipe, qui en est la source officielle. C'est un choix
+délibéré d'Ulrich : le `.gitignore` exclut le dossier `latex/`, prévu comme une copie séparée
+d'Overleaf. Nous le gardons : le LaTeX reste hors de git, pour éviter deux copies du rapport qui
+divergeraient. Une copie locale de référence des sources (`main.tex`, `refs.bib`,
+`ancien_rapport_lineaire.tex`, téléchargées le 28 novembre 2026) est placée dans `latex/`, ignoré par
+git. Les dossiers `latex/figures/` et `latex/tables/` restent ceux que produisent nos scripts. Aucune
+modification n'est faite sur Overleaf sans l'accord d'Anis.
 
 **Phase 0.2 — Reproduction des résultats d'Ulrich ☑.** Ses trois scripts d'analyse ont été relancés à
 partir de ses fichiers en cache, avec leur sortie masquée. Chaque fichier produit a été comparé à
