@@ -192,9 +192,10 @@ def ecart_r2_apparie(y, f_base, f_variante, idx):
 
 
 ## ---- les 7 analyses ----
-def robustesse(R, strategies_base):
-    """Courbe de spécification (section 8). strategies_base : tableau `strategies` de evaluer(R),
-    pour le Deflated Sharpe avec et sans les variantes. Renvoie (courbe, dsr, ecart_taux) ;
+def robustesse(R, sharpes_hebdo_base):
+    """Courbe de spécification (section 8). sharpes_hebdo_base : Sharpe hebdomadaires des essais
+    comptés dans N (sortie `sharpes_hebdo_dsr` de evaluer), pour le Deflated Sharpe avec et sans
+    les variantes. Renvoie (courbe, dsr, ecart_taux) ;
     ecart_taux : écart apparié de R²_OS entre la base et les taux décalés (A7)."""
     P, d, choix = R["P"], R["d"], R["choix"]
     y = R["y"]
@@ -293,13 +294,13 @@ def robustesse(R, strategies_base):
             rendements[("6. Seuil tau", f"{tau:.3f}", nom)] = x
 
     courbe = pd.DataFrame(lignes)
-    return courbe, deflated_avec_variantes(rendements, r_base["S3"], strategies_base), ecart_taux
+    return courbe, deflated_avec_variantes(rendements, r_base["S3"], sharpes_hebdo_base), ecart_taux
 
 
-def deflated_avec_variantes(rendements, r3, strategies_base):
+def deflated_avec_variantes(rendements, r3, sharpes_hebdo_base):
     """Deflated Sharpe de S3 avec N = 121 (stratégies candidates) puis N = 121 + variantes distinctes
     (section 7, A6). Une variante identique à une stratégie déjà comptée n'est pas comptée."""
-    sh_base = list(strategies_base["Sharpe"].dropna() / np.sqrt(52))
+    sh_base = list(sharpes_hebdo_base)
     vus = [np.round(r, 12).tobytes() for k, r in rendements.items() if k[0] == "Base"]
     nouvelles = []
     for k, r in rendements.items():

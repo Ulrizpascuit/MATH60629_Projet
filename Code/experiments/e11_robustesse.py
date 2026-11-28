@@ -74,10 +74,14 @@ def controle_reseau(R):
     return ecarts
 
 
-def lancer(R, h1, strategies_base, dest):
+def lancer(R, h1, strategies_base, dest, sharpes_hebdo=None):
+    """sharpes_hebdo : dispersion du Deflated Sharpe (test final : les 121 essais du registre) ;
+    absent, celle des stratégies de la répétition."""
     t0 = time.time()
     controle = controle_reseau(R)
-    courbe, dsr, ecart_taux = rb.robustesse(R, strategies_base)
+    if sharpes_hebdo is None:
+        sharpes_hebdo = list(strategies_base["Sharpe"].dropna() / np.sqrt(52))
+    courbe, dsr, ecart_taux = rb.robustesse(R, sharpes_hebdo)
     res = {"secondes": round(time.time() - t0), "deflated_sharpe": dsr,
            "ecarts_base_vs_evaluation": verifier_base(courbe, h1, strategies_base),
            "ecart_reseau_reentraine_5_devises": controle}

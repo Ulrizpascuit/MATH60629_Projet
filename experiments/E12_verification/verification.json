@@ -1,0 +1,35 @@
+{
+ "E10": {
+  "ablation.csv": 0.0,
+  "ablation_reseaux.csv": 0.0,
+  "effets.csv": 0.0,
+  "effets_reseaux.csv": 0.0,
+  "escalier.csv": 0.0,
+  "fiabilite.csv": 0.0,
+  "filtre_non_circulaire.csv": 0.0,
+  "filtres.csv": 0.0,
+  "grille_classifieur.csv": 0.0,
+  "grille_reseaux.csv": 0.0,
+  "h1.csv": 0.0,
+  "h1_devises.csv": 0.0,
+  "h1_ic.csv": 0.0,
+  "h2_devises.csv": 0.0,
+  "h3.csv": 0.0,
+  "h4.csv": 0.0,
+  "precision.csv": 0.0,
+  "regles.csv": 0.0,
+  "secondaires_BH.csv": 0.0,
+  "strategies.csv": 0.0
+ },
+ "E11": {
+  "courbe_specification.csv": 0.0,
+  "ecart_taux_decales.csv": 0.0
+ },
+ "registre_apparie": 113,
+ "garch_vs_ancien_projet_validation": {
+  "ecart_relatif_max": 0.0,
+  "ecart_relatif_median": 0.0
+ },
+ "resume_s3_identique_E10": true,
+ "garde_fou_des_choix": "Choix différents de la section 2, arrêt avant l'évaluation : {'mixt': ({'EURUSD': 'Ridge', 'GBPUSD': 'Random_Forest', 'CADUSD': 'Lasso', 'CHFUSD': 'Linear', 'JPYUSD': 'Random_Forest'}, {'EURUSD': 'Ridge', 'GBPUSD': 'Lasso', 'CADUSD': 'Lasso', 'CHFUSD': 'Linear', 'JPYUSD': 'Stepwise'}), 'combinaison': ('MIXT', 'Moyenne'), 'reseaux_config': ({'mlp_mse': {'arch': 'mlp', 'loss': 'mse', 'hidden': (32, 16), 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.0001}, 'mlp_rank': {'arch': 'mlp', 'loss': 'rank', 'hidden': (32, 16), 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.001}, 'gru_mse': {'arch': 'gru', 'loss': 'mse', 'hidden': 32, 'seq_len': 4, 'dropout': 0.2, 'weight_decay': 0.01, 'lr': 0.001}, 'gru_rank': {'arch': 'gru', 'loss': 'rank', 'hidden': 16, 'seq_len': 4, 'dropout': 0.2, 'weight_decay': 0.0001, 'lr': 0.0001}}, {'mlp_mse': {'arch': 'mlp', 'loss': 'mse', 'hidden': (32, 16), 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.001}, 'mlp_rank': {'arch': 'mlp', 'loss': 'rank', 'hidden': (32, 16), 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001}, 'gru_mse': {'arch': 'gru', 'loss': 'mse', 'hidden': 16, 'seq_len': 4, 'dropout': 0.2, 'weight_decay': 0.01, 'lr': 0.001}, 'gru_rank': {'arch': 'gru', 'loss': 'rank', 'hidden': 16, 'seq_len': 4, 'dropout': 0.2, 'weight_decay': 0.0001, 'lr': 0.0001}}), 'classifieur_config': ({'mlp_k0.5': {'arch': 'mlp', 'loss': 'cls', 'k': 0.5, 'hidden': (32, 16), 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001}, 'mlp_k1.0': {'arch': 'mlp', 'loss': 'cls', 'k': 1.0, 'hidden': (64, 32, 16), 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001}, 'gru_k0.5': {'arch': 'gru', 'loss': 'cls', 'k': 0.5, 'hidden': 16, 'seq_len': 12, 'dropout': 0.2, 'weight_decay': 0.0001, 'lr': 0.001}, 'gru_k1.0': {'arch': 'gru', 'loss': 'cls', 'k': 1.0, 'hidden': 32, 'seq_len': 12, 'dropout': 0.2, 'weight_decay': 0.01, 'lr': 0.001}}, {'mlp_k0.5': {'arch': 'mlp', 'loss': 'cls', 'k': 0.5, 'hidden': (32, 16), 'dropout': 0.3, 'weight_decay': 0.01, 'lr': 0.001}, 'mlp_k1.0': {'arch': 'mlp', 'loss': 'cls', 'k': 1.0, 'hidden': (64, 32, 16), 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001}, 'gru_k0.5': {'arch': 'gru', 'loss': 'cls', 'k': 0.5, 'hidden': 16, 'seq_len': 12, 'dropout': 0.2, 'weight_decay': 0.01, 'lr': 0.001}, 'gru_k1.0': {'arch': 'gru', 'loss': 'cls', 'k': 1.0, 'hidden': 16, 'seq_len': 12, 'dropout': 0.2, 'weight_decay': 0.01, 'lr': 0.001}})}"
+}

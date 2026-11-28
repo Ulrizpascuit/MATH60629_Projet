@@ -24,6 +24,10 @@ from pipeline_final import (GRAINES, prev_reseaux, prev_reseaux_par_devise, prev
 TAU = 0.5
 B_PERM, B_PLACEBO, N_HASARD = 1000, 10_000, 1000
 N_ESSAIS = 121
+# Les 8 stratégies nouvelles du registre (section 7), calculées pour la première fois au test final
+NOUVELLES = ["naif | sans | sans", "naif | GARCH | sans", "naif | sans | meta", "naif | GARCH | meta",
+             "MIXT | sans | meta", "Reseau | sans filtre", "Reseau | meta",
+             "Filtre non circulaire (chaine principale)"]
 LINEAIRES = ["Linear", "Stepwise", "PCA", "Lasso", "Ridge", "Elastic_Net", "MIXT",
              "Ridge_panel_RidgeCV", "Ridge_panel_forward"]   # emboîtent la prévision nulle : Clark-West
 
@@ -422,7 +426,9 @@ def ablation_reseaux(R):
 
 
 ## ---- tout ----
-def evaluer(R):
+def evaluer(R, sharpes_registre=None):
+    """sharpes_registre : Sharpe hebdomadaires de test des 113 essais déjà calculés (test final).
+    Absent (répétition) : la dispersion des Sharpe vient des stratégies de la répétition (A3, point 10)."""
     P, d = R["P"], R["d"]
     n = P.fin_eval - P.debut_eval
     idx = sc.indices_bootstrap(n)
@@ -469,7 +475,15 @@ def evaluer(R):
     index = d["dates"][P.lignes][P.ev]
     hasard = random_strategy_returns(_df(y[P.ev], index), n_sim=N_HASARD, seed=sc.GRAINE).sum(0).values
     sh = {k: r.mean() / r.std(ddof=1) for k, r in toutes.items() if np.std(r) > 0}
-    sr0 = sc.sr0_attendu(N_ESSAIS, np.var(list(sh.values()), ddof=1))
+    if sharpes_registre is None:
+        dispersion = list(sh.values())
+        note = "DSR de répétition : dispersion des Sharpe de cette répétition (A3, point 10)"
+    else:   # section 7 : les 113 essais du registre et les 8 nouvelles stratégies
+        dispersion = list(sharpes_registre) + [sh[k] for k in NOUVELLES]
+        assert len(dispersion) == N_ESSAIS, len(dispersion)
+        note = "DSR final : dispersion des Sharpe de test des 121 essais du registre (section 7)"
+    out["sharpes_hebdo_dsr"] = dispersion
+    sr0 = sc.sr0_attendu(N_ESSAIS, np.var(dispersion, ddof=1))
     pl = placebo(s3["decisions"], n, index, rng)
     strat = []
     for k, r in toutes.items():
@@ -482,7 +496,7 @@ def evaluer(R):
                  "SR0_annualise": sr0 * np.sqrt(52), "Placebo_p": sc.p_permutation(sc.sharpe(r3), pl),
                  "Critere_S3": bool(sc.deflated_sharpe(r3, sr0) >= 0.95
                                     and sc.p_permutation(sc.sharpe(r3), pl) < 0.05),
-                 "Note": "DSR de répétition : dispersion des Sharpe de cette répétition (A3, point 10)"}
+                 "Note": note}
 
     # analyses secondaires : Benjamini-Hochberg sur toutes leurs valeurs p
     sec = [("H1 par devise", f"{r.Famille} {r.Devise}", r.p_unilateral) for r in out["h1_devises"].itertuples()]
