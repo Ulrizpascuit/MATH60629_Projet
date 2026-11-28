@@ -94,6 +94,27 @@ def panel():
     return d
 
 
+def volatilite_realisee():
+    """Volatilité réalisée hebdomadaire des 5 devises (Data/Processed/realized_vol.csv).
+
+    Verrouillé : jusqu'au 9 septembre 2021 inclus. Cette dernière valeur mesure la semaine du 2 au
+    9 septembre, la cible de la dernière semaine de validation, comme son rendement, déjà dans
+    frames(). Aucune semaine décidée pendant le test n'y figure."""
+    sys.path.insert(0, str(ROOT))
+    from Function.functions import PROCESSED, load_frame
+    rv = load_frame(PROCESSED / "realized_vol.csv")
+    return rv if deverrouille() else rv.loc[rv.index <= DEBUT_TEST]
+
+
+def financement():
+    """Taux de financement hebdomadaire (DFF, Data/Processed/funding.csv), indexé par la date de
+    décision. Verrouillé : semaines antérieures au test."""
+    sys.path.insert(0, str(ROOT))
+    from Function.functions import PROCESSED, load_frame
+    f = load_frame(PROCESSED / "funding.csv")["Funding_weekly"]
+    return f if deverrouille() else f.loc[f.index < DEBUT_TEST]
+
+
 ## ---- prévisions en cache ----
 def reference():
     """Référence E0 de l'ancien projet. Verrouillé : seulement les clés d'entraînement et de
@@ -105,17 +126,33 @@ def reference():
     return {k: v for k, v in ref.items() if k in REFERENCE_AUTORISEE}
 
 
+def _cle_de_test(k):
+    """Clé de test : texte qui commence par « test », ou tuple qui contient une telle clé."""
+    if isinstance(k, str):
+        return k.startswith("test")
+    if isinstance(k, tuple):
+        return any(_cle_de_test(x) for x in k)
+    return False
+
+
 def _sans_test(obj):
     """Copie d'un objet en cache sans aucune clé de test, à toute profondeur."""
     if isinstance(obj, dict):
-        return {k: _sans_test(v) for k, v in obj.items()
-                if not (isinstance(k, str) and k.startswith("test"))}
+        return {k: _sans_test(v) for k, v in obj.items() if not _cle_de_test(k)}
     return obj
 
 
 def cache_ulrich(nom):
     """Fichier en cache d'Ulrich (Data/Models/nn/<nom>.pkl). Verrouillé : sans les clés de test."""
     with open(NN_CACHE / f"{nom}.pkl", "rb") as f:
+        obj = pickle.load(f)
+    return obj if deverrouille() else _sans_test(obj)
+
+
+def cache_experience(chemin):
+    """Fichier en cache d'une expérience d'Anis (experiments/<chemin>.pkl). Verrouillé : sans les
+    clés de test, y compris les clés en tuple comme (devise, méthode, schéma, « test »)."""
+    with open(ROOT / "experiments" / chemin, "rb") as f:
         obj = pickle.load(f)
     return obj if deverrouille() else _sans_test(obj)
 

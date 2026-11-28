@@ -102,3 +102,29 @@ def test_script_final_deverrouille(script_final):
     assert pr.panel()["X"].shape[0] == N_TOTAL
     assert "sharpe_models" in pr.reference()
     assert pr.periode("test") == "test"
+
+
+## ---- séries de volatilité réalisée et de financement ----
+def test_volatilite_et_financement_coupes():
+    rv, f = pr.volatilite_realisee(), pr.financement()
+    assert rv.index.max() == pr.DEBUT_TEST      # cible de la dernière semaine de validation
+    assert f.index.max() < pr.DEBUT_TEST
+    assert f.index.max() == pr.frames()["EURUSD"]["dates"][-1]
+
+
+def test_script_final_series_completes(script_final):
+    assert pr.volatilite_realisee().index.max() > pr.DEBUT_TEST
+    assert pr.financement().index.max() > pr.DEBUT_TEST
+
+
+## ---- caches des expériences d'Anis ----
+def test_cache_experience_sans_test():
+    cv = pr.cache_experience("E1_2_cv_lambda/models/predictions.pkl")["predictions"]
+    assert cv and not any("test" in k for k in cv)
+    rf = pr.cache_experience("E1_3_rf_tuning/models/predictions.pkl")
+    assert "test" not in rf and "validation" in rf
+
+
+def test_cle_de_test():
+    assert pr._cle_de_test("test") and pr._cle_de_test(("EURUSD", "Lasso", "blocs", "test"))
+    assert not pr._cle_de_test(("EURUSD", "Lasso", "blocs", "validation"))

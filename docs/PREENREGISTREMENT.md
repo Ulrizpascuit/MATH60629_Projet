@@ -240,3 +240,80 @@ modèles étudiés, mais une conséquence du bruit simulé. Choix d'Anis, sans l
 Le nouveau calcul donne exactement les mêmes prévisions que la fonction d'origine sur les vrais
 rendements de validation, où le GARCH converge. Un test de non-fuite lui est consacré dans
 `tests/test_non_fuite.py`. Le vrai pipeline, lui, ne change pas.
+
+### A3 — 28 novembre 2026 : mise en œuvre de la phase 3 (répétition générale sur la validation)
+**Ce qui avait été calculé à ce moment :** les contrôles de la phase 2 (données simulées). Aucun
+résultat de la phase 3 n'existait, et aucune semaine de test n'a été lue depuis la phase 0.3.
+
+**Raison :** la phase 3 applique tout le protocole à la validation, avant le test. Plusieurs détails
+n'étaient pas fixés. Ils ont été choisis par Anis avant tout calcul, sans lien avec un résultat de test.
+1. **Répétition générale sur deux moitiés.** La 1re moitié de la validation (lignes 529 à 705) joue le
+   rôle de la validation, et la 2e moitié (lignes 706 à 882, 177 semaines) celui du test. MIXT, le
+   méta-classifieur et les seuils ne voient donc jamais les semaines sur lesquelles ils sont évalués.
+2. **Toute règle de choix est réappliquée sur la 1re moitié seulement,** avec la même règle qu'à
+   l'origine :
+   - MIXT, par devise ;
+   - le schéma de validation croisée de λ (étape 1.2) ;
+   - le réglage de la forêt (étape 1.3, 12 réglages) ;
+   - la volatilité de la chaîne mise à jour (étape 2, plus petit QLIKE) ;
+   - la combinaison de la chaîne mise à jour (étape 4, règle emboîtée appliquée aux deux moitiés de la
+     période de sélection) ;
+   - la grille des réseaux d'Ulrich (IC moyen, 5 graines) et le réseau principal (section 2) ;
+   - la grille du classifieur d'Ulrich (gain de log-loss) et le filtre non circulaire (section 2).
+
+   **Vérification :** les mêmes règles, appliquées à toute la validation, doivent retrouver les choix de
+   la section 2.
+3. **Un seul module de calcul,** `Code/experiments/pipeline_final.py`, qui prend les périodes en
+   paramètre. La phase 3 l'appelle avec (1re moitié → 2e moitié), et `final_test.py` l'appellera avec
+   (validation → test). Le code du test final est donc exécuté et vérifié avant le gel.
+4. **Forêt réglée, 10 graines (0 à 9).** Le test de H1 et la Moyenne utilisent la moyenne des
+   prévisions des 10 graines. Le R²<sub>OS</sub> et l'IC de chaque graine sont rapportés (moyenne et
+   écart-type). La forêt d'origine, candidate de MIXT, garde sa graine (123).
+5. **Ridge d'Ulrich par validation temporelle :**
+   - à chaque réestimation (toutes les 13 semaines), λ est choisi sur les semaines d'entraînement par
+     *forward-chaining* : 5 plis, tampon de 26 semaines, même grille que `RidgeCV` (25 valeurs de 10⁻¹ à
+     10⁵), critère d'erreur quadratique ;
+   - les entrées, la cible tronquée à ±4 et la mise en commun des devises sont celles d'Ulrich ;
+   - les deux versions sont rapportées.
+6. **Ablation des réseaux : plan complet de 12 cellules,** avec 10 graines et une évaluation sur la
+   2e moitié. Les choix croisés sont la perte, l'architecture (MLP ou GRU), les 15 ou 33 variables et un
+   réseau partagé ou un réseau par devise.
+   - La perte de classement compare les 5 devises entre elles. Avec une seule devise, elle est
+     constante et n'a pas de gradient : un réseau par devise n'existe donc qu'avec la perte MSE.
+   - Le plan compte donc 2³ = 8 cellules pour la MSE (architecture × variables × mise en commun) et
+     2² = 4 cellules pour le classement, en réseau partagé.
+   - Chaque famille garde, dans toutes ses variantes, la configuration réglée sur la 1re moitié.
+7. **Filtre non circulaire.**
+   - **Note de chaque jambe :** la probabilité d'un grand mouvement dans son sens, P(z > k) pour un
+     achat et P(z < −k) pour une vente.
+   - **Seuil, par côté :** il est fixé pour garder, sur les jambes de la période de sélection, la même
+     proportion que le méta-classifieur. Cette proportion est mesurée avec les probabilités hors
+     échantillon de la période de sélection (`expanding_meta_cv`, 60 % initial, τ = 0,5).
+8. **Diagrammes de fiabilité.**
+   - Les probabilités sont réparties en 5 groupes de taille égale, avec un intervalle de Wilson à 95 %
+     et le score de Brier.
+   - Pour le méta-classifieur, l'évènement est le gain de la jambe. Pour le filtre d'Ulrich, c'est
+     l'évènement qu'il prévoit : un grand mouvement dans le sens de la jambe.
+9. **Effets de l'ablation 2³ (secondaire).**
+   - **Effet principal d'un bloc :** la moyenne des Sharpe des 4 combinaisons qui l'incluent, moins celle
+     des 4 autres.
+   - **Interaction de deux blocs :** le contraste de même forme.
+   - **Intervalles :** bootstrap par blocs apparié.
+10. **Deflated Sharpe de la répétition.** Les Sharpe de test du registre ne peuvent pas être lus. Dans la
+    répétition, la dispersion des Sharpe vient donc des stratégies calculées sur la 2e moitié, avec
+    N = 121. Ce n'est qu'une vérification du code : le vrai Deflated Sharpe est celui de la phase 5.
+
+### A4 — 28 novembre 2026 : réseau de H1
+**Ce qui avait été calculé à ce moment :** un essai du code de la phase 3 sur 51 semaines de validation,
+avec des réglages réduits (20 arbres, 2 graines, grilles partielles), qui ne sert qu'à tester le code.
+Aucun résultat de la répétition n'existait.
+
+**Raison :** l'essai a montré une faille de la section 2. La règle « meilleur IC parmi les 4 familles »
+peut choisir un réseau à perte de classement. Or la statistique de H1 n'existe pas pour lui : un score de
+classement n'a pas d'échelle, il n'y a donc ni prévision de rendement r̂ = ẑ × vol<sub>12</sub>, ni
+R²<sub>OS</sub>. Choix d'Anis, sans lien avec un résultat de test :
+- **pour H1**, le réseau principal est la famille à perte MSE (MLP ou GRU) au meilleur IC de rang
+  moyen de la période de sélection. Ce sont les seules familles qui prévoient un rendement ;
+- **la chaîne réseau** garde la règle de la section 2 (meilleur IC parmi les 4 familles) ;
+- sur toute la validation, les deux règles donnent le **MLP à perte MSE** : rien ne change pour le test
+  final. La répétition le vérifie.
