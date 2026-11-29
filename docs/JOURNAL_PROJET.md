@@ -1592,6 +1592,23 @@ sur la 2e moitié (177 semaines). Seuls les éléments touchés par une variante
 5. **Le bruit de 10 % change peu la précision**, mais fait baisser toutes les stratégies (S3 0,20,
    chaîne réseau + méta −0,21) : les décisions de trading sont plus fragiles que les prévisions.
 
+**Phase 5 — Test final : préparation ☑ (test pas encore lancé).** Script
+`Code/experiments/final_test.py` (commit 52c7d75), qui réutilise tel quel le module de la répétition
+(`pipeline_final`, `evaluation_finale`, `robustesse`). Le test n'est lu qu'au lancement réel.
+
+- **Vérification sans le test** (`--verification`). Le script redonne exactement E10 et E11 : 22 CSV,
+  écart < 10⁻¹². Le garde-fou des choix se déclenche bien sur les choix de la 1re moitié. Les refus
+  fonctionnent : test verrouillé, fichier suivi modifié, dossier de résultats déjà présent.
+  Fichier : `experiments/E12_verification/verification.json`.
+- **Répétition à sec des choix** (`--choix-a-sec`). Appliquées par le module à toute la validation
+  (lignes 529 à 882, rien n'est évalué), les règles retrouvent exactement les choix de la section 2 et
+  de A4, grilles recalculées comprises. Durée : 1 h 46. Fichier :
+  `experiments/E12_verification/choix_validation_complete.json`, journal
+  `experiments/logs/e12_choix_a_sec.log`.
+- **Registre des décisions relu par Anis** (DF-31, colonne « Relue par »).
+- **Commit de gel.** Le commit qui ajoute ce paragraphe est celui du lancement. Son empreinte sera écrite
+  dans `experiments/E12_test_final/resume.json`.
+
 ---
 
 ## 8. Registre des expériences
@@ -1617,6 +1634,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E9 | 8 (phase 2) | Contrôles du pipeline : effet minimal détectable, vérification des réseaux, signal planté sur `macd` (0, 1, 2, 5 % ; 10 tirages) pour les 4 familles de H1 et le méta-classifieur | — | non (validation seulement) | aucun faux positif de H1 à 0 % ; détection à 5 % : MIXT 6/10, Moyenne 1/10, forêt 0/10, réseau 0/10 (Clark-West refait avec Newey-West, A5) ; test IC à 5 % : 7, 7, 5, 7 sur 10 | `experiments/E9_controles/` |
 | E10 | 8 (phase 3) | Répétition générale du script final : choix sur la 1re moitié de la validation, évaluation sur la 2e (177 semaines) ; vérification croisée avec E0, E1.2, E1.3 et les choix de la section 2 | oui (1re moitié, règles de la section 2) | non (validation seulement) | vérification identique ; aucune hypothèse soutenue ; S3 : Sharpe 0,34, DSR 0,10, placebo p = 0,23 | `experiments/E10_repetition/` |
 | E11 | 8 (phase 4) | Analyses de robustesse de la section 8 (7 analyses, 20 variantes) sur la 2e moitié de la validation, choix de la 1re moitié imposés (A6) | — (choix imposés) | non (validation seulement) | taux décalés : R²_OS plus bas pour les 4 familles (Moyenne 2,38 → 0,26 %) ; DSR de S3 0,100 (N = 121), 0,091 (N = 156) | `experiments/E11_robustesse/` |
+| E12 | 8 (phase 5) | Test final, lancé une fois : choix sur toute la validation (identiques à la section 2), évaluation sur le test (260 semaines) de H1 à H4, ablation, placebo, DSR (N = 121), robustesse (A6) et écart des taux décalés (A7) | oui (toute la validation, règles de la section 2) | oui, une fois | à remplir après le lancement | `experiments/E12_test_final/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---
