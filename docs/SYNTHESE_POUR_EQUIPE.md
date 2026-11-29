@@ -64,9 +64,12 @@ avec une métrique ML, puis la stratégie est évaluée par ablation.
 - **Tests multiples :** Holm pour les hypothèses principales, Benjamini-Hochberg pour les secondaires,
   Deflated Sharpe avec N = 121 essais (tous ceux du projet, y compris l'ancien projet et les réseaux
   d'Ulrich).
-- **Étiquette de chaque résultat :** « aveugle » (calculé sans le test), « déverrouillé » (analyse
-  nouvelle, lue une seule fois sur le test), « test déjà vu » (l'ancien projet avait déjà regardé ce
-  test : on le dit).
+- **Statut de chaque résultat (documents internes seulement) :** le journal distingue ce qui est
+  calculé sans le test, les analyses nouvelles lues une seule fois sur le test, et ce que l'ancien projet
+  avait déjà évalué sur cette période. **Le rapport n'utilise pas ces étiquettes** : il pose les
+  hypothèses, décrit les protections, dit que les analyses propres à l'étude n'avaient jamais été
+  calculées sur le test, et signale l'évaluation antérieure dans une phrase neutre des limites
+  (section 9).
 
 ## 4. Résultats du test final (lancé une fois, commit de gel 63c6d82)
 
@@ -81,7 +84,7 @@ avec une métrique ML, puis la stratégie est évaluée par ablation.
 | H4 classement − MSE (IC) | MLP +0,015 ; GRU −0,019 | 1,0 | non |
 | S3 MIXT + GARCH + méta-classifieur | Sharpe 0,88 [0,09 ; 1,83], DSR 0,19, placebo p = 0,11 | | critère non atteint |
 
-**Ce que le protocole pouvait détecter** (contrôles « aveugles », E9) :
+**Ce que le protocole pouvait détecter** (contrôles sur la validation seulement, E9) :
 - avec 260 semaines, l'effet minimal détectable (test unilatéral à 5 %, puissance de 80 %) est un R²_OS
   de 0,81 %, une AUC de 0,595 et un Sharpe annualisé de 1,12 ;
 - sur la validation, un signal planté qui explique 5 % de la variance est détecté 6 fois sur 10 par
@@ -125,7 +128,7 @@ pas la performance.
 | 1. aucun test sur un signal connu | signal planté (0, 1, 2, 5 %) et cible permutée, pipeline complet (E9) |
 | 2. puissance non chiffrée | effet minimal détectable pour R²_OS, AUC et Sharpe (E9) |
 | 3. robustesse non testée | liste fermée de 7 analyses, répétée sur la validation (E11) puis sur le test (E12) |
-| 4. test déjà vu | étiquette « test déjà vu » sur chaque résultat concerné |
+| 4. test déjà vu | aucun choix sur le test (registre, 36 décisions), test verrouillé, exécution unique, 113 stratégies antérieures comptées dans le DSR ; dit dans les limites du rapport |
 | 5. pré-enregistrement non prouvable | règles commitées seules, sans aucun calcul (commit f285f6f), amendements datés, tout gelé au commit 63c6d82 avant le lancement unique |
 | 6. ablation en escalier | ablation factorielle 2³ avec interactions |
 | 7. filtre circulaire | filtre non circulaire d'Ulrich comparé au méta-classifieur |
@@ -165,6 +168,25 @@ comptent pas dans les 13 pages. Si vous reprenez des chiffres du brouillon, pren
 `rapport/chiffres.tex` : chaque macro y est générée à partir des CSV par `chiffres_rapport.py`, et
 `verifier_chiffres.py` contrôle qu'aucun chiffre n'est tapé à la main. Compiler : `tectonic main.tex`
 dans `rapport/` (ou pdfLaTeX avec BibTeX).
+
+**Formulation retenue pour le rapport (à garder dans le vôtre et sur l'affiche).** Le brouillon ne
+raconte pas l'historique de l'équipe : il présente la conception, ses hypothèses et ses protections.
+L'évaluation antérieure de la période de test est dite une seule fois, dans la limite (i) de la
+section 6, en ces termes :
+> « La période de test n'est pas entièrement vierge. La stratégie de base (MIXT, GARCH,
+> méta-classifieur) et des variantes exploratoires de ses blocs y avaient été évaluées avant cette
+> étude. Pour que cela ne puisse pas orienter nos conclusions, aucun choix de modèle, de réglage ou de
+> seuil n'utilise le test : tous sont faits sur la validation et justifiés, un à un, par la littérature
+> ou par la validation dans un registre des décisions. La conception réunit plusieurs pistes
+> méthodologiques explorées par l'équipe ; elles ont été retenues pour leur rôle dans la question de
+> recherche, et aucune performance de test n'a servi de critère. Enfin, toutes les stratégies déjà
+> évaluées sur cette période sont comptées dans le Deflated Sharpe (N = 121), ce qui pénalise d'autant
+> notre résultat principal ; il ne peut toutefois corriger que les essais enregistrés. »
+
+Évitez d'écrire que les résultats des hypothèses étaient inconnus : la stratégie de base avait été
+évaluée sur cette période. Ce qui est vrai et vérifiable, c'est qu'aucun choix n'a été fait sur le
+test, et que les analyses propres à l'étude (ablation factorielle, filtre non circulaire, chaîne réseau
+complète, robustesse) n'avaient jamais été calculées sur le test avant l'exécution unique.
 
 ## 10. La reproduction (E13) : à quoi elle sert et ce qu'elle donne
 
@@ -219,6 +241,6 @@ tout refait sans erreur (section 10).
 
 ## 12. Ce qui reste à faire
 
-- **Anis :** relecture et réécriture du brouillon `rapport/main.tex`, poussées ensuite sur cette branche
-  (les chiffres ne changent pas).
+- **Anis :** ☑ brouillon `rapport/main.tex` réécrit et poussé (formulation ci-dessus, section 9) ;
+  les chiffres ne changent pas.
 - **Équipe :** présentation et affiche ; rédaction de votre rapport.

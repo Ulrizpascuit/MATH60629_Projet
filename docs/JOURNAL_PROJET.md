@@ -1697,7 +1697,7 @@ validation (lignes 529 à 882), évaluation sur les 260 semaines du test (lignes
    sur la 1re moitié du test, l'inverse de la validation. Le méta-classifieur dépend toujours de sa
    période d'entraînement (S3 de 0,69 à 0,88).
 
-**Phase 6 — Reproductibilité et documentation ◐.**
+**Phase 6 — Reproductibilité et documentation ☑.**
 
 *6.1 Reproduire.* Point d'entrée unique : `run_all.py`, à la racine. Il travaille dans deux clones
 propres du dépôt et compare chaque fichier régénéré à celui du dépôt (DF-32) :
@@ -1793,6 +1793,13 @@ compte bien 29 essais (ses 12 fichiers sont identiques, liste pour le DSR compri
 - **Page :** le texte tient en 13 pages ; le professeur a confirmé que les annexes ne comptent pas dans
   cette limite. L'équipe rédige son propre rapport de son côté ; `rapport/` reste un brouillon de
   référence (DF-33).
+- **Réécriture du brouillon (29 nov. 2026, après la reproduction, DF-37) :** les étiquettes de statut
+  (calculé sans le test, analyse nouvelle, déjà évalué) et le paragraphe qui les présentait sont
+  retirés du rapport. Le statut de chaque résultat reste documenté dans ce journal. Le rapport ne raconte
+  pas l'historique de l'équipe. Il dit que les analyses propres à l'étude n'avaient jamais été
+  calculées sur le test avant l'exécution unique, et il signale l'évaluation antérieure de la période
+  de test dans la limite (i). H4 est présentée comme bilatérale « sans pari sur le sens de l'écart ».
+  Aucun chiffre ne change ; le texte tient toujours en 13 pages.
 
 *6.3 Transmettre à l'équipe (29 nov. 2026).* `docs/SYNTHESE_POUR_EQUIPE.md` est réécrite (V2) : point
 d'entrée, résultats du test final, réponse à la question, réponse point par point aux faiblesses de la
