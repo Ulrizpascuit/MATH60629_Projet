@@ -51,6 +51,13 @@ intervenant. Ces variables sont donc considérées comme **douteuses**. Comme le
 effet sera mesuré en les **décalant d'une semaine** : cette analyse est ajoutée à la liste fermée de
 robustesse (phases 1 et 4).
 
+> **Résultat sur le test (phase 5, 29 nov. 2026).** Décaler les variables de taux d'une semaine fait
+> passer le Sharpe de S3 de 0,88 à −0,62, et celui de la chaîne réseau de 1,39 à 0,31. L'écart apparié
+> de R²_OS exclut zéro pour la forêt (2,62 points [0,81 ; 4,60]) et le réseau (1,44 [0,02 ; 2,81]).
+> L'analyse est descriptive (amendement A7) : elle ne dit pas si l'effet vient d'une information non
+> disponible ou d'un vrai contenu des taux du jour, mais c'est la principale limite du projet
+> (`docs/JOURNAL_PROJET.md`, phase 5).
+
 ### Les 15 variables de l'ancien projet (par devise)
 
 | Variable | Définition | Source | Connue à t ? | Risque |
@@ -136,4 +143,4 @@ la fois, puis le code a été remis en état. Chaque fuite a été détectée :
 | Moyenne mobile centrée (qui regarde le futur) | 1 |
 
 Les tests se lancent avec `.venv/bin/python -m pytest tests`. Avec ceux de la protection du test,
-41 tests passent.
+41 tests passent. Au 29 novembre 2026, le dépôt compte 69 tests, qui passent tous.

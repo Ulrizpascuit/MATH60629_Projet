@@ -1686,7 +1686,7 @@ validation (lignes 529 à 882), évaluation sur les 260 semaines du test (lignes
 2. **La performance de S3 ne survit pas à la correction pour les essais multiples.** Son Sharpe
    reproduit celui de l'ancien projet, mais le DSR est de 0,19 et le placebo p = 0,11. L'ablation
    attribue l'essentiel au filtre, sans significativité.
-3. **Les taux du jour portent une partie importante du résultat.** Décaler les 6 variables de taux
+3. **Les taux du jour portent une partie importante du résultat.** Décaler les variables de taux (les 6 du jeu de 15, les 11 du panel)
    d'une semaine fait passer S3 de 0,88 à −0,62 et la chaîne réseau de 1,39 à 0,31. Pour la forêt et
    le réseau, l'écart de R²_OS exclut zéro. Sur la validation, l'écart allait dans le même sens sans
    exclure zéro, et le Sharpe ne baissait pas. C'est le risque relevé par l'audit des fuites : la
@@ -1758,6 +1758,15 @@ fichiers y étaient encore présents.
   Gu et al. (2020), Poh et al. (2021), Fischer et Krauss (2018), Joubert (2022). La colonne « essais
   multiples » reflète notre lecture de ces articles et est formulée comme telle.
 - **Liste de contrôle de Pineau et al. (2021)** : annexe C du rapport.
+- **Page :** le texte tient en 13 pages ; le professeur a confirmé que les annexes ne comptent pas dans
+  cette limite. L'équipe rédige son propre rapport de son côté ; `rapport/` reste un brouillon de
+  référence (DF-33).
+
+*6.3 Transmettre à l'équipe (29 nov. 2026).* `docs/SYNTHESE_POUR_EQUIPE.md` est réécrite (V2) : point
+d'entrée, résultats du test final, réponse à la question, réponse point par point aux faiblesses de la
+V1, figures et messages pour la présentation et l'affiche. Le README pointe vers elle. Tout est poussé
+sur une nouvelle branche `Anis-nouveau` (DF-35), sans toucher à `Anis` ni à `main` : un premier push
+pendant que la reproduction tourne, un second avec son résultat.
 
 ---
 
@@ -1785,7 +1794,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E10 | 8 (phase 3) | Répétition générale du script final : choix sur la 1re moitié de la validation, évaluation sur la 2e (177 semaines) ; vérification croisée avec E0, E1.2, E1.3 et les choix de la section 2 | oui (1re moitié, règles de la section 2) | non (validation seulement) | vérification identique ; aucune hypothèse soutenue ; S3 : Sharpe 0,34, DSR 0,10, placebo p = 0,23 | `experiments/E10_repetition/` |
 | E11 | 8 (phase 4) | Analyses de robustesse de la section 8 (7 analyses, 20 variantes) sur la 2e moitié de la validation, choix de la 1re moitié imposés (A6) | — (choix imposés) | non (validation seulement) | taux décalés : R²_OS plus bas pour les 4 familles (Moyenne 2,38 → 0,26 %) ; DSR de S3 0,100 (N = 121), 0,091 (N = 156) | `experiments/E11_robustesse/` |
 | E12 | 8 (phase 5) | Test final, lancé une fois : choix sur toute la validation (identiques à la section 2), évaluation sur le test (260 semaines) de H1 à H4, ablation, placebo, DSR (N = 121), robustesse (A6) et écart des taux décalés (A7) | oui (toute la validation, règles de la section 2) | oui, une fois (commit 63c6d82) | aucune hypothèse soutenue ; S3 Sharpe 0,88, DSR 0,19 (N = 121), placebo p = 0,11 ; taux décalés : S3 −0,62 | `experiments/E12_test_final/` |
-| E13 | 8 (phase 6) | Reproduction complète depuis des clones propres (`run_all.py`) : E0 à E11 au commit courant, test final au commit de gel 63c6d82 (DF-32) | — | reproduction du code gelé, pas une nouvelle évaluation (E12 reste officiel) | à remplir après le lancement | `experiments/E13_reproduction/` |
+| E13 | 8 (phase 6) | Reproduction complète depuis des clones propres (`run_all.py`) : E0 à E11 au commit courant, test final au commit de gel 63c6d82 (DF-32) | — | reproduction du code gelé, pas une nouvelle évaluation (E12 reste officiel) | test final au commit de gel : 35 fichiers sur 35 identiques (premier passage) ; E0 à E11 : second passage en cours (le premier s'est arrêté à E7, DF-34) | `experiments/E13_reproduction/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---

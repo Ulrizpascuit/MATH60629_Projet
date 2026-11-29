@@ -1,6 +1,33 @@
 test
 # MATH60610A.A2026_Projet1
 
+## Projet final MATH60629 : étude d'ablation pré-enregistrée
+
+Le projet final (cours MATH60629, apprentissage automatique) reprend ce dépôt et fusionne deux études :
+l'ablation des trois blocs ML de la stratégie (prévision du rendement, de la volatilité, filtre de
+classification) et l'extension par réseaux de neurones décrite à la fin de ce fichier. Toutes les règles
+ont été pré-enregistrées, puis le test a été lancé une seule fois (29 novembre 2026).
+
+**Pour commencer : [`docs/SYNTHESE_POUR_EQUIPE.md`](docs/SYNTHESE_POUR_EQUIPE.md)**, qui résume la
+question, le protocole, les résultats, et dit où se trouve chaque chose.
+
+| Dossier ou fichier | Contenu |
+|---|---|
+| `docs/` | synthèse, pré-enregistrement, registre des décisions, audit des fuites, journal complet |
+| `Code/experiments/` | un script par expérience (E0 à E12) ; `final_test.py` est le test final |
+| `experiments/` | résultats de chaque expérience (CSV, figures, environnement) et journaux d'exécution |
+| `rapport/` | brouillon de rapport (LaTeX, `main.pdf`) ; chiffres générés à partir des CSV |
+| `tests/` | tests `pytest` (statistiques, non-fuite, protection du test, reproduction) |
+| `run_all.py` | refait tout depuis des clones propres du dépôt et compare chaque fichier |
+
+```bash
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements-lock.txt
+.venv/bin/python -m pytest -q tests
+.venv/bin/python run_all.py --dossier <dossier neuf>      # ~11 h
+```
+
+La suite de ce fichier décrit le projet d'origine (MATH60610A), en anglais.
+
 ## Overview
 
 This project develops and evaluates a weekly machine-learning trading strategy for five foreign-exchange pairs:

@@ -1,240 +1,184 @@
-# Synthèse des résultats — pour Ulrich et Rami
+# Synthèse finale — pour Ulrich et Rami (V2, 29 novembre 2026)
 
-Ce document résume, en quelques pages, ce qui a été fait et trouvé avant la rédaction du rapport en
-équipe. **Ce n'est pas le rapport :** il sert à ce qu'on se mette d'accord sur les résultats et sur les
-décisions à prendre ensemble. Le détail complet (choix, protocole, résultats, littérature, références
-vérifiées) est dans [`docs/JOURNAL_PROJET.md`](JOURNAL_PROJET.md). Les figures (PDF) et les tableaux
-(LaTeX) prêts pour Overleaf sont dans [`docs/paquet_equipe/`](paquet_equipe/).
+Ce document est le point d'entrée pour reprendre le projet : ce qui a été fait, ce qu'on a trouvé, où
+est chaque chose, et ce qui est prêt pour la présentation et l'affiche. Le détail complet (chaque choix,
+chaque résultat, la littérature) est dans [`JOURNAL_PROJET.md`](JOURNAL_PROJET.md).
 
-> **Version 1, à relire pour la méthode et non pour les résultats.** Le barème ne note pas la
-> performance obtenue : il note la question, la littérature, la conception des expériences et la
-> présentation. En relisant cette V1, concentrez-vous sur la **logique des tests** : chaque test
-> répond-il à la question ? Les choix sont-ils faits sans regarder le test ? Les comparaisons sont-elles
-> équitables ? Les chiffres sont inclus pour que vous ayez tout, mais ils ne sont pas l'objet de la
-> relecture. La section 8 propose une revue critique de la méthode et des pistes pour la rendre plus
-> rigoureuse.
+> **Ce qui a changé depuis la V1** (commit b24d607, branche `Anis`) : les deux études ont été fusionnées
+> (l'ablation d'Anis et les réseaux d'Ulrich), toutes les règles ont été pré-enregistrées, le pipeline a
+> été contrôlé sur des données où la bonne réponse est connue, puis le test a été lancé **une seule
+> fois**, le 29 novembre 2026. Les faiblesses listées dans la section 8 de la V1 ont toutes été traitées
+> (section 8 ci-dessous).
+
+**État au moment du push :**
+- ☑ test final lancé une fois, résultats dans `experiments/E12_test_final/` ;
+- ☑ test final relancé au commit de gel dans un clone propre : 35 fichiers sur 35 identiques ;
+- ◐ reproduction complète du reste (E0 à E11) depuis un clone propre : en cours, résultat ajouté ce soir
+  par un second push sur la même branche (section 10) ;
+- ☑ brouillon de rapport complet dans `rapport/` (section 9).
 
 ---
 
-## 1. Question et approche
+## 1. Par où commencer
+
+| Fichier | Ce qu'il contient |
+|---|---|
+| ce document | la vue d'ensemble et ce qui est prêt pour la présentation |
+| [`rapport/main.pdf`](../rapport/main.pdf) | le brouillon de rapport : 13 pages de texte, références APA, annexes |
+| [`PREENREGISTREMENT.md`](PREENREGISTREMENT.md) | les hypothèses H1 à H4, les tests et les critères, fixés avant le test (gelé au commit 63c6d82) |
+| [`REGISTRE_DECISIONS.md`](REGISTRE_DECISIONS.md) | chaque décision, sa justification, et la preuve qu'elle ne vient pas du test |
+| [`AUDIT_FUITES.md`](AUDIT_FUITES.md) | l'audit des fuites d'information, variable par variable |
+| [`JOURNAL_PROJET.md`](JOURNAL_PROJET.md) | le journal complet ; l'étape 8 couvre le projet final, phase par phase |
+| `experiments/E12_test_final/` | les résultats officiels du test final (CSV, figures) |
+| `Code/experiments/` | un script par expérience ; `final_test.py` est le script du test final |
+| `run_all.py` | refait tout depuis des clones propres et compare chaque fichier |
+
+## 2. Question et hypothèses
 
 **Question validée par le prof :** des modèles d'apprentissage automatique, combinés à une prévision de
 volatilité et à un filtre de classification, peuvent-ils produire un signal ajusté au risque assez
 fiable pour bâtir une stratégie long/short hebdomadaire rentable sur cinq grandes devises ?
 
-**Approche : une étude d'ablation.** La question contient trois blocs ML. On évalue chacun seul, avec des
-métriques ML, puis on les ajoute un à un à la stratégie pour mesurer ce que chacun apporte. Conformément
-aux consignes du prof, la finance ne sert que d'évaluation finale.
+La stratégie enchaîne trois blocs ML : (1) prévoir le rendement, (2) prévoir la volatilité et diviser
+la prévision par celle-ci, (3) filtrer les jambes avec un méta-classifieur. Chaque bloc est évalué seul
+avec une métrique ML, puis la stratégie est évaluée par ablation.
 
-![Pipeline](paquet_equipe/figures/fig02_pipeline.png)
+| | Hypothèse | Mesure | Test |
+|---|---|---|---|
+| **H1** | un modèle ML prévoit le rendement mieux que la marche aléatoire | R²_OS, 5 devises réunies (MIXT, moyenne des modèles, forêt réglée, réseau MLP) | Clark-West ou Diebold-Mariano HLN, Holm sur 4 familles |
+| **H2** | le HAR prévoit la volatilité mieux que le GARCH | QLIKE | Diebold-Mariano |
+| **H3** | le méta-classifieur distingue les bonnes jambes des mauvaises | AUC (achat, vente) | Holm sur 2 côtés |
+| **H4** | une perte de classement (ListNet) fait mieux que l'erreur quadratique | IC de rang | Holm sur 2 réseaux (MLP, GRU) |
+| **S3** | la stratégie complète est fiable | Sharpe | critère : Deflated Sharpe ≥ 0,95 **et** placebo p < 0,05 |
 
-## 2. Protocole
+## 3. Protocole
 
-Trois règles, appliquées à toutes les expériences :
-1. tous les choix (modèle, réglage, seuil, poids) se font **sur la validation seulement** ;
-2. chaque variante est évaluée **une seule fois** sur le test ;
-3. **tous les résultats sont rapportés**, même mauvais.
+- **Découpage chronologique :** entraînement initial (lignes 0 à 528), validation (529 à 882, 354
+  semaines), test (883 à 1142, 260 semaines, sept. 2021 à août 2026). Tout est réestimé chaque semaine
+  en fenêtre croissante.
+- **Trois niveaux :** la validation croisée interne choisit les pénalités ; la validation choisit tout le
+  reste ; le test ne fait aucun choix.
+- **Verrou du test :** les données de test sont coupées dans le dépôt de travail ; seul le script final
+  les lit, et seulement avec une variable d'environnement de déverrouillage (DF-04).
+- **Tests multiples :** Holm pour les hypothèses principales, Benjamini-Hochberg pour les secondaires,
+  Deflated Sharpe avec N = 121 essais (tous ceux du projet, y compris l'ancien projet et les réseaux
+  d'Ulrich).
+- **Étiquette de chaque résultat :** « aveugle » (calculé sans le test), « déverrouillé » (analyse
+  nouvelle, lue une seule fois sur le test), « test déjà vu » (l'ancien projet avait déjà regardé ce
+  test : on le dit).
 
-Les données de l'ancien projet sont figées, les versions des paquets aussi (`requirements-lock.txt`), et
-le pipeline se reproduit exactement, sauf une petite différence de la forêt aléatoire due à la machine
-(journal, étape 0).
+## 4. Résultats du test final (lancé une fois, commit de gel 63c6d82)
 
-![Protocole](paquet_equipe/figures/fig03_protocole.png)
+| | Résultat | p de Holm | Soutenue |
+|---|---|---|---|
+| H1 MIXT | R²_OS −1,33 % [−3,93 ; 1,21] | 0,053 | non |
+| H1 moyenne des modèles | +0,12 % [−1,87 ; 2,05] | 0,79 | non |
+| H1 forêt réglée | +0,30 % [−1,77 ; 2,34] | 0,79 | non |
+| H1 réseau MLP | +0,85 % [−0,87 ; 2,40] | 0,60 | non |
+| H2 HAR contre GARCH | QLIKE 0,401 contre 0,415 (p = 0,22) | — | non |
+| H3 AUC achat ; vente | 0,531 ; 0,550 | 0,134 ; 0,134 | non |
+| H4 classement − MSE (IC) | MLP +0,015 ; GRU −0,019 | 1,0 | non |
+| S3 MIXT + GARCH + méta-classifieur | Sharpe 0,88 [0,09 ; 1,83], DSR 0,19, placebo p = 0,11 | | critère non atteint |
 
-## 3. Résultats clés
+**Ce que le protocole pouvait détecter** (contrôles « aveugles », E9) :
+- avec 260 semaines, l'effet minimal détectable (test unilatéral à 5 %, puissance de 80 %) est un R²_OS
+  de 0,81 %, une AUC de 0,595 et un Sharpe annualisé de 1,12 ;
+- sur la validation, un signal planté qui explique 5 % de la variance est détecté 6 fois sur 10 par
+  MIXT ; à 0 %, aucun faux positif.
 
-**Bloc 1 — Prévoir les rendements.**
-- Après correction de Holm pour 40 tests, **aucun modèle ne bat la moyenne historique** sur le test
-  (11 tests significatifs à 10 % sans correction, 0 avec) — tableau 1, figure 4.
-- Choisir un modèle par devise (MIXT) est **instable** : rééchantillonner la validation ne fait rechoisir
-  le même modèle que 35 % à 80 % du temps (figure 9). Sur le test, la **moyenne simple** des 7 modèles
-  fait mieux que MIXT ($R^2_{OS}$ de −0,32 % contre −1,80 %) — tableau 3, figure 7.
-- **Régler la forêt** sur la validation fait passer son $R^2_{OS}$ de test de −5,23 % à −0,15 % (figure 6).
-- La validation croisée par plis aléatoires est gardée selon la règle ; c'est pourtant le
-  *forward-chaining* qui fait le mieux sur le test (tableau 2, figure 5).
-- Les variables qui comptent un peu sont le rendement de la semaine passée et la volatilité sur
-  4 semaines ; les modèles ne s'accordent pas d'une devise à l'autre (figures 10 et 11).
+Le résultat négatif dit donc « pas d'effet de cette taille », pas « aucun effet ».
 
-**Bloc 2 — Prévoir la volatilité.**
-- Le **HAR** prévoit un peu mieux que le GARCH (QLIKE 0,401 contre 0,415 sur le test), sans écart
-  significatif après Holm ; les deux battent nettement les références naïves — tableau 4, figure 12.
-- **Diviser la prévision de rendement par la volatilité n'améliore pas le classement des devises**
-  (figure 14).
+## 5. Ablation et Deflated Sharpe
 
-**Bloc 3 — Le méta-classifieur** (l'élément central de la nouveauté).
-- Il sépare à peine les bonnes jambes des mauvaises : AUC de 0,53 (achats) et 0,55 (ventes) ;
-  permutation des étiquettes $p$ = 0,14 et 0,06 — tableau 5, figures 15 et 17.
-- **Placebo :** 12 % des filtres au hasard qui gardent le même nombre de jambes font au moins aussi bien
-  que lui ($p$ = 0,118) — figure 16.
-- La **force du signal du premier modèle** ($|\hat s|$) classe les jambes aussi bien que lui — tableau 6,
-  figure 18.
+- **Ablation 2³** (prévision naïve ou MIXT × sans volatilité ou GARCH × sans ou avec filtre) : l'effet du
+  filtre est +0,42 [−0,30 ; 1,23] (p = 0,24) ; ceux de la prévision et du GARCH sont presque nuls.
+- **Deflated Sharpe :** le Sharpe maximal attendu par hasard sur 121 essais est 1,26, au-dessus de 0,88.
+  Le DSR de S3 est donc 0,19 (0,77 avec les 29 essais de l'étude préliminaire).
+- **Chaîne réseau** (secondaire) : Sharpe 1,39 sans filtre (DSR 0,61), 1,33 avec le méta-classifieur.
+- **Le meilleur prédicteur au sens du R²_OS** est la ridge en panel d'Ulrich (1,10 %), qui n'est pas une
+  famille de H1 : c'est un résultat secondaire, à ne pas présenter comme « le meilleur modèle testé ».
 
-**Ablation de bout en bout** (tableau 7, figures 19 et 20).
+## 6. Robustesse : la limite majeure
 
-| | Naïf | + prévision ML | + volatilité | + méta-classifieur |
-|---|---|---|---|---|
-| Chaîne d'origine (Sharpe, test) | 0,15 | 0,54 | 0,45 | **0,88** |
-| Chaîne mise à jour, exploratoire | 0,15 | 0,57 | 0,52 | 0,74 |
+Décaler les variables de taux d'une semaine (leur valeur du jeudi n'est publiée que le lendemain, voir
+l'audit des fuites) fait passer S3 de 0,88 à **−0,62** et la chaîne réseau de 1,39 à 0,31. Pour la forêt
+et le réseau, l'écart apparié de R²_OS exclut zéro (forêt 2,62 points [0,81 ; 4,60], réseau 1,44
+[0,02 ; 2,81]). C'est descriptif (amendement A7) : la cause n'est pas établie, mais une partie du
+résultat repose sur une information peut-être pas disponible au moment de la décision.
 
-- Le Sharpe de 0,88 est le seul dont l'intervalle de confiance à 95 % exclut zéro ([0,09 ; 1,83]), mais
-  il ne résiste ni au placebo ($p$ = 0,117), ni à la correction pour les 29 stratégies essayées dans le
-  projet (Deflated Sharpe de 0,77, sous le seuil de 0,95).
-- **Effet mécanique découvert :** le filtre garde surtout des semaines avec la vente seule, qui encaissent
-  le taux de financement (DFF). Sans ce financement, le Sharpe tombe de 0,88 à 0,73 ; dans la chaîne mise
-  à jour, le gain du filtre disparaît entièrement.
+Les résultats sont aussi instables : selon la devise retirée, S3 va de 0,25 à 1,12, et les stratégies
+font mieux sur la première moitié du test, l'inverse de la validation.
 
-**Complément LSTM** (tableau 8, figure 21) : un LSTM à 5 sorties, réglé sur la validation et moyenné sur
-5 graines, ne classe pas mieux les devises qu'une Ridge réestimée aux mêmes dates. Son léger gain de
-précision vient de la moyenne des graines.
+## 7. Réponse à la question
 
-## 4. Réponse à la question
+**Non, pas de façon démontrable.** Aucune des quatre hypothèses n'est soutenue, et la stratégie complète
+n'atteint pas le critère fixé d'avance. Son Sharpe de 0,88 est compatible avec la chance une fois
+comptés les 121 essais du projet, et il dépend des taux du jour. C'est un résultat négatif, mais obtenu
+avec un protocole qui aurait pu détecter un effet de taille moyenne, et le barème note la démonstration,
+pas la performance.
 
-Sur cinq devises à l'horizon hebdomadaire, la combinaison proposée **ne produit pas un signal dont on
-puisse établir statistiquement la fiabilité**. La performance observée (Sharpe de 0,88) est compatible
-avec la chance une fois contrôlés le nombre d'essais, la sélection des jambes et le financement. C'est
-un résultat négatif, mais démontré avec rigueur, et le barème note la qualité de la démonstration, pas
-la performance.
+## 8. Ce qui a été fait pour la rigueur (réponse à la V1)
 
-## 5. Limites à discuter dans le rapport
-
-- **Puissance statistique faible :** 260 semaines de test donnent un intervalle de confiance d'environ
-  ±0,9 sur un Sharpe annualisé.
-- **Une seule période de test** (2021–2026), marquée par la hausse des taux ; aucune autre période
-  hors échantillon n'est disponible.
-- **Coûts de transaction et portage (*carry*) ignorés**, comme dans l'ancien projet.
-- **Résultats de test déjà vus** avant ces expériences (ancien projet) : c'est pourquoi la chaîne
-  d'origine reste la réponse principale, et la chaîne mise à jour est présentée comme exploratoire.
-- **Méta-classifieur entraîné sur des jambes de validation optimistes** (MIXT choisi sur ces mêmes
-  semaines) — point P2 du journal.
-- **Courbes risque-couverture :** diagnostic qui classe toutes les jambes de test à la fois, pas une
-  règle utilisable en temps réel.
-- **Reproductibilité de la forêt d'une machine à l'autre** : petites différences pour CAD et CHF.
-
-## 6. Pistes pour les travaux futurs
-
-- Entraîner le modèle directement pour la décision de classement plutôt que pour l'erreur quadratique
-  (apprentissage guidé par la décision, *learning to rank* sur le change).
-- Plus de devises et plus de prédicteurs, ou un horizon mensuel, où la littérature trouve plus de
-  prévisibilité.
-- Le débat sur la « vertu de la complexité » appliqué au change.
-- Intégrer les coûts de transaction et le portage dans l'évaluation.
-
-## 7. Décisions à prendre en équipe
-
-1. **Style de citation** du rapport : auteur-année (comme dans le journal) ou numérique.
-2. **Partie financière :** la raccourcir (Moreira et Muir, Menkhoff et al.) pour laisser la place au ML,
-   comme le demande le prof ?
-3. **Répartition des 13 pages :** quelles figures dans le texte, lesquelles en annexe (21 figures et
-   8 tableaux sont disponibles).
-4. **Langue et ton du rapport** (français, comme le plan d'étude ?).
-
-**Point P3, résolu :** la règle de la stratégie « corrigée » (ne rien faire quand tous les Sharpe prévus
-sont positifs) était déjà dans l'ancien projet et a été décidée avant de voir le test. C'est une variante
-légitime, comptée parmi les 29 essais du Deflated Sharpe.
-
-Les DOI de Joubert (2022) et de Meyer et al. (2023) sont maintenant confirmés (journal, section 11).
-
-## 8. Revue critique de la méthode (V1)
-
-Cette revue juge la conception des tests, pas leurs résultats. Elle reprend les critères du barème et
-les conseils du cours : ne pas régler les paramètres en trichant, ne pas comparer injustement, et
-vérifier que tout fonctionne encore quand on retire une partie des données ou qu'on ajoute du bruit.
-
-### 8.1 Ce qui est solide
-
-- **Une seule question, découpée en trois blocs ML évalués chacun avec sa propre métrique**
-  ($R^2_{OS}$, QLIKE, AUC), puis ensemble par ablation. La finance ne sert qu'à l'évaluation finale.
-- **Le protocole :** les choix se font sur la validation, chaque variante n'est évaluée qu'une fois sur
-  le test, et tout est rapporté. Le registre des expériences recense chaque variante essayée.
-- **Les comparaisons sont équitables :** mêmes dates de ré-estimation (la Ridge est réestimée au même
-  rythme que le LSTM, par exemple), et chaque réglage est fait sur la validation.
-- **Les tests multiples sont contrôlés :** Holm sur 40 tests, Deflated Sharpe avec tous les essais du
-  projet, validation emboîtée pour choisir la combinaison.
-- **Des tests témoins :** placebo du filtre, permutation des étiquettes, 1 000 stratégies au hasard.
-- **La reproductibilité :** versions figées, journaux d'exécution, un script par expérience, et des
-  écarts de reproduction expliqués.
-
-### 8.2 Les faiblesses de rigueur, par ordre d'importance
-
-1. **Aucun test qui prouve que le pipeline peut trouver un signal quand il y en a un.** Tous nos
-   résultats sont négatifs. Un lecteur critique peut donc se demander si un bogue ne détruirait pas
-   tout signal. Un résultat négatif n'est convaincant que si l'on montre que la méthode réussit sur un
-   cas où la bonne réponse est connue.
-2. **La puissance statistique n'est pas chiffrée.** Avec 260 semaines de test, quelle est la plus
-   petite amélioration ($R^2_{OS}$, AUC, Sharpe) qu'on aurait pu détecter ? Sans ce chiffre, on ne peut
-   pas distinguer « il n'y a pas de signal » de « le test est trop petit pour le voir ».
-3. **La robustesse n'est pas testée.** La liste de contrôle du journal (section 12) la prévoit
-   (sous-périodes, sensibilité aux choix fixés *a priori*), mais elle n'a pas été faite. C'est
-   exactement le type de test que le prof demande en plus.
-4. **Le test n'est pas vierge.** L'ancien projet l'avait déjà regardé. Nous l'avons signalé et traité
-   (chaîne d'origine comme réponse principale, chaîne mise à jour comme exploratoire), mais il n'existe
-   aucune période ni aucune devise jamais vue.
-5. **Le pré-enregistrement ne peut pas être prouvé.** Les règles ont été écrites avant les calculs,
-   mais elles ont été commitées en même temps que les résultats (commit 902c24c). L'historique git ne
-   permet donc pas de le démontrer.
-6. **L'ablation est un escalier dans un ordre fixe** (ML, puis volatilité, puis filtre). On ne sait
-   pas ce que vaut le filtre sans la volatilité, ni la volatilité sans la prévision ML : les
-   interactions entre les blocs ne sont pas mesurées.
-7. **Le méta-classifieur est en partie circulaire.** Ses trois variables viennent toutes du signal
-   lui-même. Il ne peut donc que reclasser les jambes selon la force du signal, ce qui explique en partie
-   que $|\hat s|$ seul fasse aussi bien. De plus, il est entraîné sur des jambes de validation
-   optimistes (point P2).
-8. **Des incohérences entre le texte et ce qui a été calculé :**
-   - le *Model Confidence Set* est présenté dans le journal, mais n'a pas été appliqué ;
-   - en change, la référence classique est la marche aléatoire, soit une prévision nulle (Meese et
-     Rogoff, 1983), alors que notre $R^2_{OS}$ est mesuré contre la moyenne historique ;
-   - le test de Clark-West est conçu pour des modèles emboîtés, alors que la forêt et MIXT ne sont pas
-     des extensions linéaires de la moyenne historique.
-9. **Des choix fixés sans analyse de sensibilité :** blocs de 8 semaines pour le bootstrap, seuil de
-   0,5 pour le filtre, 60 % d'entraînement initial. Le Deflated Sharpe traite aussi les 29 essais comme
-   indépendants, alors qu'ils sont très corrélés.
-10. **Aucun test unitaire du code.** Les fonctions statistiques (Clark-West, Deflated Sharpe, bootstrap,
-    plis avec tampon) ne sont vérifiées que par des `assert` ponctuels.
-
-### 8.3 Pistes d'amélioration réalistes, classées par priorité
-
-Toutes ces pistes respectent le protocole : elles ne modifient aucun choix et ne servent qu'à vérifier
-la méthode. Pour chacune, les règles seraient **commitées avant le calcul**, ce qui règle la faiblesse 5
-pour la suite. Chaque nouvel essai sur le test serait ajouté au registre et compté dans le Deflated
-Sharpe.
-
-**Priorité 1 : peu coûteux, gain de rigueur important.**
-
-| Piste | Ce qu'elle démontre | Faiblesse traitée |
-|---|---|---|
-| **Signal planté :** remplacer la cible par des données simulées contenant un signal connu, et vérifier que les 3 blocs le retrouvent | que le pipeline fonctionne et peut détecter un vrai signal | 1 |
-| **Cible permutée :** mélanger la cible du bloc 1 et vérifier que le $R^2_{OS}$ tombe sous zéro | l'absence de fuite d'information | 1 |
-| **Effet minimal détectable** pour le $R^2_{OS}$, l'AUC et le Sharpe avec 260 semaines | la portée exacte du résultat négatif | 2 |
-| **Robustesse :** test coupé en deux sous-périodes ; entraînement initial de 50 %, 60 % ou 70 % ; blocs bootstrap de 4, 8 ou 16 semaines ; seuils de 0,45 à 0,55 | que les conclusions ne tiennent pas à un choix arbitraire | 3, 9 |
-| **Tests unitaires** (`pytest`) des fonctions statistiques, comparées à des valeurs de référence | que le code calcule ce qu'il prétend calculer | 10 |
-| **Mettre le texte en accord avec le code :** appliquer le MCS (ou le retirer du texte), ajouter la marche aléatoire comme seconde référence, et signaler la limite de Clark-West | la cohérence entre la méthode décrite et la méthode calculée | 8 |
-
-**Priorité 2 : coût moyen.**
-
-| Piste | Ce qu'elle démontre | Faiblesse traitée |
-|---|---|---|
-| **Ablation factorielle :** les 8 combinaisons des 3 blocs (avec ou sans chacun) | l'apport propre de chaque bloc et leurs interactions | 6 |
-| **Validation coupée en deux :** MIXT choisi sur la première moitié, filtre entraîné sur la seconde | l'ampleur du biais P2 | 7 |
-| **Deflated Sharpe avec un nombre effectif d'essais** (essais regroupés selon leur corrélation), en plus de N = 29 | la sensibilité de la correction au compte des essais | 9 |
-
-**Priorité 3 : facultatif, à présenter comme exploratoire ou comme travaux futurs.**
-
-- Ajouter au méta-classifieur des variables indépendantes du signal (régime de volatilité du marché,
-  écarts de taux), choisies sur la validation (faiblesse 7).
-- Une évaluation sur des devises jamais vues (AUD, NZD, SEK, NOK), seul vrai test vierge possible, si
-  les données de taux existent (faiblesse 4).
-- Une sensibilité aux coûts de transaction, en points de base par jambe.
-
----
-
-## 9. Contenu du paquet
-
-| Fichier | Contenu |
+| Faiblesse de la V1 | Traitement |
 |---|---|
-| `paquet_equipe/figures/fig01` à `fig21` (PDF) | Figures numérotées dans l'ordre logique : découpage, pipeline, protocole, puis blocs 1, 2, 3, ablation et LSTM |
-| `paquet_equipe/figures/fig02`, `fig03` (PNG aussi) | Schémas du pipeline et du protocole |
-| `paquet_equipe/tableaux/tab01` à `tab08` (`.tex` + `.csv`) | Tableaux principaux, générés automatiquement à partir des résultats ; à inclure avec `\input{}`, nécessitent `\usepackage{booktabs}` |
-| `Code/experiments/` | Un script par expérience, plus `e7_paquet_equipe.py` qui régénère ce paquet |
-| `experiments/` | Résultats complets de chaque expérience (CSV, figures, environnement) |
+| 1. aucun test sur un signal connu | signal planté (0, 1, 2, 5 %) et cible permutée, pipeline complet (E9) |
+| 2. puissance non chiffrée | effet minimal détectable pour R²_OS, AUC et Sharpe (E9) |
+| 3. robustesse non testée | liste fermée de 7 analyses, répétée sur la validation (E11) puis sur le test (E12) |
+| 4. test déjà vu | étiquette « test déjà vu » sur chaque résultat concerné |
+| 5. pré-enregistrement non prouvable | règles commitées seules, sans aucun calcul (commit f285f6f), amendements datés, tout gelé au commit 63c6d82 avant le lancement unique |
+| 6. ablation en escalier | ablation factorielle 2³ avec interactions |
+| 7. filtre circulaire | filtre non circulaire d'Ulrich comparé au méta-classifieur |
+| 8. texte et code en désaccord | marche aléatoire comme référence ; Clark-West pour MIXT (ses modèles emboîtent la prévision nulle), DM-HLN pour les autres ; mention du MCS retirée |
+| 9. choix sans sensibilité | seuils 0,45 à 0,55, blocs du bootstrap, entraînement initial de 50 et 70 % |
+| 10. aucun test unitaire | 69 tests `pytest` (statistiques, non-fuite, protocole, reproduction) |
 
-Tout se régénère avec les commandes de l'étape 0 du journal, puis les scripts de `Code/experiments/`.
+## 9. Pour la présentation et l'affiche
+
+Toutes les figures du rapport sont en PDF vectoriel (bonne qualité à toute taille d'impression) dans
+[`rapport/figures/`](../rapport/figures/), et ses tableaux en LaTeX dans `rapport/tables/`.
+
+| Figure | Ce qu'elle montre | Message |
+|---|---|---|
+| `fig3_h1.pdf` | R²_OS des 4 familles avec intervalles ; puissance du contrôle | aucun modèle ne bat la marche aléatoire ; le protocole aurait vu un effet de 5 % |
+| `fig4_h2.pdf` | QLIKE du HAR et du GARCH par devise | le HAR est un peu meilleur, sans écart significatif |
+| `fig5_h3.pdf` | AUC des filtres ; diagramme de fiabilité | le filtre sépare à peine les bonnes jambes des mauvaises |
+| `fig6_h4.pdf` | écart d'IC classement − MSE | la perte de classement n'aide pas |
+| `fig7_ablation.pdf` | Sharpe des 8 combinaisons ; effets et interactions | l'essentiel vient du filtre, sans significativité |
+| `fig8_robustesse.pdf` | courbe de spécification | les taux décalés effacent le résultat |
+| `annexe_*.pdf` | réglage, stabilité de MIXT, importance des variables, LSTM, etc. | compléments |
+
+Les schémas du protocole et de la chaîne sont dessinés en TikZ dans `rapport/main.tex` (figures 1 et 2
+du PDF). Le paquet de la V1 (`docs/paquet_equipe/`) contient encore les 21 figures et 8 tableaux de
+l'étude préliminaire, régénérés par `e7_paquet_equipe.py`.
+
+**Cinq messages pour l'affiche :**
+1. trois blocs ML évalués chacun seul, puis ensemble par ablation ;
+2. tout fixé d'avance, test lu une seule fois ;
+3. le pipeline détecte un signal planté : le résultat négatif est informatif ;
+4. aucune hypothèse soutenue ; Sharpe 0,88, mais DSR 0,19 avec 121 essais ;
+5. limite majeure : les taux du jour portent une partie du résultat.
+
+**Le rapport :** `rapport/` est un brouillon complet, rédigé par Anis et Claude. L'équipe rédige son
+propre rapport de son côté ; Overleaf n'a pas été modifié. Le professeur a confirmé que les annexes ne
+comptent pas dans les 13 pages. Si vous reprenez des chiffres du brouillon, prenez-les dans
+`rapport/chiffres.tex` : chaque macro y est générée à partir des CSV par `chiffres_rapport.py`, et
+`verifier_chiffres.py` contrôle qu'aucun chiffre n'est tapé à la main. Compiler : `tectonic main.tex`
+dans `rapport/` (ou pdfLaTeX avec BibTeX).
+
+## 10. Reproduire
+
+```bash
+.venv/bin/python run_all.py --dossier <dossier neuf> [--sans-test | --gel-existant <dossier>]
+```
+
+`run_all.py` clone le dépôt, efface tous les fichiers de résultats suivis, refait E0 à E11, les analyses
+d'Ulrich, les contrôles du script final et les chiffres du rapport, relance le test final au commit de
+gel, puis compare chaque fichier régénéré à celui du dépôt. Durée : environ 11 h sur un Mac (3 h pour le
+test final, 3 h pour les contrôles E9). Le premier passage a révélé deux erreurs d'ordre dans les étapes
+(journal, phase 6.1), corrigées ; le second est en cours au moment de ce push.
+
+## 11. Ce qui reste à faire
+
+- **Anis (ce soir) :** résultat de la reproduction complète dans le journal, la ligne E13 et le rapport,
+  puis second push sur cette branche.
+- **Équipe :** présentation et affiche ; rédaction de votre rapport.
