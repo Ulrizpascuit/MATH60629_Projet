@@ -1697,6 +1697,22 @@ validation (lignes 529 à 882), évaluation sur les 260 semaines du test (lignes
    sur la 1re moitié du test, l'inverse de la validation. Le méta-classifieur dépend toujours de sa
    période d'entraînement (S3 de 0,69 à 0,88).
 
+**Phase 6 — Reproductibilité et documentation ◐.**
+
+*6.1 Reproduire.* Point d'entrée unique : `run_all.py`, à la racine. Il travaille dans deux clones
+propres du dépôt et compare chaque fichier régénéré à celui du dépôt (DF-32) :
+- **clone du commit courant :** tous les fichiers de résultats suivis sont d'abord effacés, pour
+  qu'aucun ne paraisse identique faute d'avoir été réécrit. Puis, dans l'ordre : E0 à E11, les trois
+  analyses d'Ulrich (à partir de ses fichiers en cache), les figures du journal, la vérification du
+  script final et la répétition à sec des choix ;
+- **clone du commit de gel 63c6d82**, où le test final n'existe pas encore : le script final y est
+  relancé tel qu'il a été gelé, garde-fous compris. C'est une reproduction, pas une nouvelle
+  évaluation : E12 reste le résultat officiel, et tout écart sera rapporté et expliqué.
+
+Règle fixée avant le lancement : « identique » veut dire identique à l'octet près, ou après retrait
+des seules durées d'exécution (JSON) et dates de création (PDF). Tout autre écart est rapporté avec
+son ampleur. Les tests de la comparaison sont dans `tests/test_run_all.py`.
+
 ---
 
 ## 8. Registre des expériences
@@ -1723,6 +1739,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E10 | 8 (phase 3) | Répétition générale du script final : choix sur la 1re moitié de la validation, évaluation sur la 2e (177 semaines) ; vérification croisée avec E0, E1.2, E1.3 et les choix de la section 2 | oui (1re moitié, règles de la section 2) | non (validation seulement) | vérification identique ; aucune hypothèse soutenue ; S3 : Sharpe 0,34, DSR 0,10, placebo p = 0,23 | `experiments/E10_repetition/` |
 | E11 | 8 (phase 4) | Analyses de robustesse de la section 8 (7 analyses, 20 variantes) sur la 2e moitié de la validation, choix de la 1re moitié imposés (A6) | — (choix imposés) | non (validation seulement) | taux décalés : R²_OS plus bas pour les 4 familles (Moyenne 2,38 → 0,26 %) ; DSR de S3 0,100 (N = 121), 0,091 (N = 156) | `experiments/E11_robustesse/` |
 | E12 | 8 (phase 5) | Test final, lancé une fois : choix sur toute la validation (identiques à la section 2), évaluation sur le test (260 semaines) de H1 à H4, ablation, placebo, DSR (N = 121), robustesse (A6) et écart des taux décalés (A7) | oui (toute la validation, règles de la section 2) | oui, une fois (commit 63c6d82) | aucune hypothèse soutenue ; S3 Sharpe 0,88, DSR 0,19 (N = 121), placebo p = 0,11 ; taux décalés : S3 −0,62 | `experiments/E12_test_final/` |
+| E13 | 8 (phase 6) | Reproduction complète depuis des clones propres (`run_all.py`) : E0 à E11 au commit courant, test final au commit de gel 63c6d82 (DF-32) | — | reproduction du code gelé, pas une nouvelle évaluation (E12 reste officiel) | à remplir après le lancement | `experiments/E13_reproduction/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---
