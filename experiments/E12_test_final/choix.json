@@ -1,0 +1,108 @@
+{
+ "mixt": {
+  "EURUSD": "Ridge",
+  "GBPUSD": "Lasso",
+  "CADUSD": "Lasso",
+  "CHFUSD": "Linear",
+  "JPYUSD": "Stepwise"
+ },
+ "schema_cv": "aleatoire",
+ "foret": [
+  25,
+  3
+ ],
+ "combinaison": "Moyenne",
+ "volatilite": "HAR",
+ "reseaux_config": {
+  "mlp_mse": {
+   "arch": "mlp",
+   "loss": "mse",
+   "hidden": [
+    32,
+    16
+   ],
+   "dropout": 0.1,
+   "weight_decay": 0.0001,
+   "lr": 0.001
+  },
+  "mlp_rank": {
+   "arch": "mlp",
+   "loss": "rank",
+   "hidden": [
+    32,
+    16
+   ],
+   "dropout": 0.3,
+   "weight_decay": 0.0001,
+   "lr": 0.001
+  },
+  "gru_mse": {
+   "arch": "gru",
+   "loss": "mse",
+   "hidden": 16,
+   "seq_len": 4,
+   "dropout": 0.2,
+   "weight_decay": 0.01,
+   "lr": 0.001
+  },
+  "gru_rank": {
+   "arch": "gru",
+   "loss": "rank",
+   "hidden": 16,
+   "seq_len": 4,
+   "dropout": 0.2,
+   "weight_decay": 0.0001,
+   "lr": 0.0001
+  }
+ },
+ "reseau_principal": "mlp_mse",
+ "reseau_h1": "mlp_mse",
+ "classifieur_config": {
+  "mlp_k0.5": {
+   "arch": "mlp",
+   "loss": "cls",
+   "k": 0.5,
+   "hidden": [
+    32,
+    16
+   ],
+   "dropout": 0.3,
+   "weight_decay": 0.01,
+   "lr": 0.001
+  },
+  "mlp_k1.0": {
+   "arch": "mlp",
+   "loss": "cls",
+   "k": 1.0,
+   "hidden": [
+    64,
+    32,
+    16
+   ],
+   "dropout": 0.3,
+   "weight_decay": 0.0001,
+   "lr": 0.001
+  },
+  "gru_k0.5": {
+   "arch": "gru",
+   "loss": "cls",
+   "k": 0.5,
+   "hidden": 16,
+   "seq_len": 12,
+   "dropout": 0.2,
+   "weight_decay": 0.01,
+   "lr": 0.001
+  },
+  "gru_k1.0": {
+   "arch": "gru",
+   "loss": "cls",
+   "k": 1.0,
+   "hidden": 16,
+   "seq_len": 12,
+   "dropout": 0.2,
+   "weight_decay": 0.01,
+   "lr": 0.001
+  }
+ },
+ "filtre": "ens_k1.0"
+}

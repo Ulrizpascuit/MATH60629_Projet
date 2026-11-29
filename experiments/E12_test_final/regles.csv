@@ -1,0 +1,11 @@
+Modele,Regle,Sharpe
+Reseau_mlp_mse,toujours investie,1.4754640887445591
+Reseau_mlp_mse,origine (rien si tout negatif),1.5052317892559393
+Reseau_mlp_rank,toujours investie,1.3611909955640946
+Reseau_gru_mse,toujours investie,1.2211957749332154
+Reseau_gru_mse,origine (rien si tout negatif),1.0127948951345866
+Reseau_gru_rank,toujours investie,0.979177429971632
+MIXT,toujours investie,0.6288136638643236
+MIXT,origine (rien si tout negatif),0.541505516406938
+Ridge_panel_forward,toujours investie,1.069863193659126
+Ridge_panel_forward,origine (rien si tout negatif),1.0798779639728726

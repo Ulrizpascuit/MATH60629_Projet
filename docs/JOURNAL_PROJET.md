@@ -1609,6 +1609,94 @@ sur la 2e moitié (177 semaines). Seuls les éléments touchés par une variante
 - **Commit de gel.** Le commit qui ajoute ce paragraphe est celui du lancement. Son empreinte sera écrite
   dans `experiments/E12_test_final/resume.json`.
 
+**Phase 5 — Test final ☑ (lancé une seule fois, 29 nov. 2026).** Commit de gel 63c6d82, dont
+l'empreinte est écrite dans `resume.json`. Durée : 3 h 09. Résultats dans
+`experiments/E12_test_final/`, journal `experiments/logs/e12_test_final.log`. Choix sur toute la
+validation (lignes 529 à 882), évaluation sur les 260 semaines du test (lignes 883 à 1142).
+
+- **Contrôles réussis.**
+  - Le script retrouve les choix de la section 2 avant toute évaluation.
+  - La base de la robustesse redonne l'évaluation principale (écart 0 sur les 7 mesures).
+  - Le réseau réentraîné sur les 5 devises redonne celui de base (écart 0).
+  - Aucune réestimation du GARCH n'a échoué.
+  - Le GARCH en un seul passage s'écarte de celui de l'ancien projet d'au plus 1,5 × 10⁻⁷ en relatif
+    (A5, point 3 réglé).
+  - Les chiffres déjà connus sont retrouvés : S3 Sharpe 0,88 (ancien projet) ; QLIKE HAR 0,401 et
+    GARCH 0,415 (E2.1) ; AUC du méta-classifieur 0,53 et 0,55 (E3).
+- **Hypothèses principales** (Holm sur les 4 familles pour H1, sur les 2 côtés pour H3, sur les 2
+  comparaisons pour H4) :
+
+  | | Résultat | p | p de Holm | Soutenue |
+  |---|---|---|---|---|
+  | H1 MIXT (Clark-West) | R²_OS −1,33 % [−3,93 ; 1,21] | 0,013 | 0,053 | non |
+  | H1 Moyenne (DM-HLN) | +0,12 % [−1,87 ; 2,05] | 0,45 | 0,79 | non |
+  | H1 forêt réglée (DM-HLN) | +0,30 % [−1,77 ; 2,34] | 0,39 | 0,79 | non |
+  | H1 réseau MLP-MSE (DM-HLN) | +0,85 % [−0,87 ; 2,40] | 0,20 | 0,60 | non |
+  | H1 secondaire, IC (A5) | MIXT 0,044 ; Moyenne 0,051 ; forêt −0,000 ; réseau 0,072 | réseau 0,020 | réseau 0,081 | non |
+  | H2 HAR contre GARCH (DM) | QLIKE 0,401 contre 0,415 | 0,22 | — | non |
+  | H3 AUC long ; short | 0,531 ; 0,550 | 0,134 ; 0,067 | 0,134 ; 0,134 | non |
+  | H4 classement − MSE (IC) | MLP +0,015 ; GRU −0,019 | 0,59 ; 0,57 | 1,0 | non |
+  | S3 MIXT + GARCH + méta | Sharpe 0,88 [0,09 ; 1,83], DSR 0,19 (N = 121), placebo p = 0,11 | | | critère non atteint |
+
+  Les R²_OS sont ceux de la section 3 : les 5 devises réunies. Les chiffres de E1.3 et E1.4 étaient
+  des moyennes par devise (MIXT : moyenne par devise −1,81 %, comme E1.4). **Le rapport ne doit pas
+  mélanger les deux définitions.**
+- **Ablation 2³ de la chaîne principale.** Effet du filtre +0,42 [−0,30 ; 1,23] (p = 0,24) ; effet de
+  la prévision MIXT −0,02, effet du GARCH +0,02. Escalier S0 → S3 : aucune marche significative après
+  Holm. Le filtre non circulaire d'Ulrich donne 0,49 ; l'écart avec le méta-classifieur, +0,39
+  [−0,46 ; 1,40], n'est pas significatif (p = 0,30).
+- **Chaînes secondaires.** Chaîne réseau sans filtre 1,39 (DSR 0,61), avec le méta-classifieur 1,33
+  (DSR 0,56) ; chaîne mise à jour (Moyenne + HAR) 0,54 sans filtre, 1,13 avec. Les configurations
+  des réseaux viennent d'Ulrich, dont les essais avaient déjà été évalués sur le test : ils sont
+  comptés dans N = 121, et le DSR reste loin de 0,95. Le tableau `regles.csv` donne 1,48 pour le
+  réseau « toujours investi » : il utilise la prévision de rendement r̂ = ẑ × vol₁₂, alors que la
+  chaîne utilise le score ẑ, comme le prévoit la section 3. Multiplier par vol₁₂ change l'ordre des
+  devises, d'où l'écart (1,51 avec r̂ et la règle d'origine, contre 1,39 avec ẑ).
+- **Deflated Sharpe.** Le Sharpe maximal attendu par hasard sur 121 essais est de 1,26 (annualisé),
+  au-dessus de 0,88 : le DSR de S3 tombe de 0,77 (N = 29, E4) à 0,19. Avec les 35 variantes de
+  robustesse (N = 156) : 0,18.
+- **Robustesse sur le test** (`robustesse/fig_courbe_specification.png`). Sharpe annualisés, R²_OS
+  en % :
+
+  | Variante | MIXT | Moyenne | Forêt | Réseau | S3 | Réseau sans filtre | Réseau + méta |
+  |---|---|---|---|---|---|---|---|
+  | Base | −1,33 | 0,12 | 0,30 | 0,85 | 0,88 | 1,39 | 1,33 |
+  | Devise retirée (min ; max) | −3,32 ; 0,85 | −1,00 ; 0,41 | −0,37 ; 0,62 | −0,58 ; 1,49 | 0,25 ; 1,12 | 0,65 ; 1,54 | 0,81 ; 1,35 |
+  | Bruit de 10 % | −1,26 | 0,42 | 0,37 | 0,78 | 0,60 | 1,43 | 1,38 |
+  | Taux décalés d'une semaine | −1,37 | −1,00 | −2,32 | −0,60 | **−0,62** | **0,31** | **0,24** |
+  | 1re moitié | −2,00 | −0,27 | −0,34 | 0,57 | 1,21 | 2,14 | 1,93 |
+  | 2e moitié | −0,36 | 0,68 | 1,21 | 1,24 | 0,49 | 0,42 | 0,58 |
+  | Validation à 50 % | = | = | = | 0,68 | 0,69 | 1,35 | 0,99 |
+  | Validation à 70 % | = | = | = | 0,62 | 0,83 | 1,20 | 0,96 |
+  | τ de 0,45 à 0,55 (min ; max) | | | | | 0,56 ; 0,99 | | 1,09 ; 1,33 |
+
+  **Écart apparié des taux décalés (A7, descriptif)**, R²_OS(base) − R²_OS(taux décalés), en points :
+
+  | Famille | Écart | IC à 95 % |
+  |---|---|---|
+  | MIXT | 0,05 | [−2,32 ; 2,26] |
+  | Moyenne | 1,13 | [−0,84 ; 2,97] |
+  | Forêt réglée | 2,62 | [0,81 ; 4,60] |
+  | Réseau | 1,44 | [0,02 ; 2,81] |
+
+**Lecture :**
+1. **Aucune hypothèse n'est soutenue.** Les seuls résultats proches du seuil sont le Clark-West de MIXT
+   (Holm 0,053), alors que son R²_OS est négatif, et l'IC du réseau (Holm 0,081). Le Clark-West
+   corrige le bruit d'estimation des modèles emboîtés : il peut rejeter avec un R²_OS négatif.
+2. **La performance de S3 ne survit pas à la correction pour les essais multiples.** Son Sharpe
+   reproduit celui de l'ancien projet, mais le DSR est de 0,19 et le placebo p = 0,11. L'ablation
+   attribue l'essentiel au filtre, sans significativité.
+3. **Les taux du jour portent une partie importante du résultat.** Décaler les 6 variables de taux
+   d'une semaine fait passer S3 de 0,88 à −0,62 et la chaîne réseau de 1,39 à 0,31. Pour la forêt et
+   le réseau, l'écart de R²_OS exclut zéro. Sur la validation, l'écart allait dans le même sens sans
+   exclure zéro, et le Sharpe ne baissait pas. C'est le risque relevé par l'audit des fuites : la
+   valeur du jeudi est publiée le lendemain. **Le rapport devra le présenter comme une limite majeure.**
+   A7 est descriptif, sans valeur p ni critère, et la cause (information non disponible ou réelle)
+   n'est pas établie.
+4. **Forte instabilité.** Selon la devise retirée, S3 va de 0,25 à 1,12. Les stratégies sont meilleures
+   sur la 1re moitié du test, l'inverse de la validation. Le méta-classifieur dépend toujours de sa
+   période d'entraînement (S3 de 0,69 à 0,88).
+
 ---
 
 ## 8. Registre des expériences
@@ -1634,7 +1722,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E9 | 8 (phase 2) | Contrôles du pipeline : effet minimal détectable, vérification des réseaux, signal planté sur `macd` (0, 1, 2, 5 % ; 10 tirages) pour les 4 familles de H1 et le méta-classifieur | — | non (validation seulement) | aucun faux positif de H1 à 0 % ; détection à 5 % : MIXT 6/10, Moyenne 1/10, forêt 0/10, réseau 0/10 (Clark-West refait avec Newey-West, A5) ; test IC à 5 % : 7, 7, 5, 7 sur 10 | `experiments/E9_controles/` |
 | E10 | 8 (phase 3) | Répétition générale du script final : choix sur la 1re moitié de la validation, évaluation sur la 2e (177 semaines) ; vérification croisée avec E0, E1.2, E1.3 et les choix de la section 2 | oui (1re moitié, règles de la section 2) | non (validation seulement) | vérification identique ; aucune hypothèse soutenue ; S3 : Sharpe 0,34, DSR 0,10, placebo p = 0,23 | `experiments/E10_repetition/` |
 | E11 | 8 (phase 4) | Analyses de robustesse de la section 8 (7 analyses, 20 variantes) sur la 2e moitié de la validation, choix de la 1re moitié imposés (A6) | — (choix imposés) | non (validation seulement) | taux décalés : R²_OS plus bas pour les 4 familles (Moyenne 2,38 → 0,26 %) ; DSR de S3 0,100 (N = 121), 0,091 (N = 156) | `experiments/E11_robustesse/` |
-| E12 | 8 (phase 5) | Test final, lancé une fois : choix sur toute la validation (identiques à la section 2), évaluation sur le test (260 semaines) de H1 à H4, ablation, placebo, DSR (N = 121), robustesse (A6) et écart des taux décalés (A7) | oui (toute la validation, règles de la section 2) | oui, une fois | à remplir après le lancement | `experiments/E12_test_final/` |
+| E12 | 8 (phase 5) | Test final, lancé une fois : choix sur toute la validation (identiques à la section 2), évaluation sur le test (260 semaines) de H1 à H4, ablation, placebo, DSR (N = 121), robustesse (A6) et écart des taux décalés (A7) | oui (toute la validation, règles de la section 2) | oui, une fois (commit 63c6d82) | aucune hypothèse soutenue ; S3 Sharpe 0,88, DSR 0,19 (N = 121), placebo p = 0,11 ; taux décalés : S3 −0,62 | `experiments/E12_test_final/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---

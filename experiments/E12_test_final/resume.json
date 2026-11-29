@@ -1,0 +1,35 @@
+{
+ "periodes": "529_883_1143",
+ "h2": {
+  "QLIKE_HAR": 0.4008073988621017,
+  "QLIKE_GARCH": 0.4152897788943801,
+  "Stat_DM": -0.7683072695353931,
+  "p_unilateral": 0.22150230570508359,
+  "retards": 4,
+  "H2_soutenue": false
+ },
+ "s3": {
+  "Sharpe": 0.8765461357071419,
+  "DSR": 0.19229026733966798,
+  "SR0_annualise": 1.2647835355642423,
+  "Placebo_p": 0.11348865113488651,
+  "Critere_S3": false,
+  "Note": "DSR final : dispersion des Sharpe de test des 121 essais du registre (section 7)"
+ },
+ "garch_reestimations_echouees": 0,
+ "garch_vs_ancien_projet": {
+  "ecart_relatif_max": 1.5373058226408887e-07,
+  "ecart_relatif_median": 4.1613090751013715e-10
+ },
+ "deflated_sharpe_robustesse": {
+  "N_sans_variantes": 121,
+  "DSR_sans_variantes": 0.19229026733966798,
+  "SR0_annualise_sans": 1.2647835355642423,
+  "variantes_distinctes": 35,
+  "N_avec_variantes": 156,
+  "DSR_avec_variantes": 0.18000199899665187,
+  "SR0_annualise_avec": 1.2852650630997564
+ },
+ "secondes": 11349,
+ "commit": "63c6d8265b84ed1fe0ac516481868246afb1b306"
+}
