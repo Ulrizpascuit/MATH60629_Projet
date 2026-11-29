@@ -49,6 +49,7 @@
 
 % Chiffres générés à partir des CSV (Code/experiments/chiffres_rapport.py)
 \input{chiffres.tex}
+\input{chiffres_reproduction.tex}
 
 % Étiquettes du statut de chaque résultat (section 3)
 \newcommand{\etiq}[1]{\textsc{\small[#1]}}
@@ -358,7 +359,7 @@ La figure~\ref{fig:rob} montre les sept analyses de la liste fermée. Trois rés
   \item \textbf{Sensibilité au seuil.} Avec $\tau$ de 0{,}45 à 0{,}55, le Sharpe de S3 va de \SharpeSTroisTauMin{} à \SharpeSTroisTauMax. Avec les \NVariantes{} stratégies qui incluent les variantes, son Deflated Sharpe est de \DSRSTroisVariantes.
 \end{enumerate}
 
-\paragraph{Reproductibilité.} Un seul point d'entrée (\texttt{run\_all.py}) refait toutes les expériences à partir des données figées, dans des clones propres du dépôt, et compare chaque fichier produit à celui du dépôt ; le script final y est relancé à partir du commit gelé. Le code est écrit en Python avec NumPy, SciPy, pandas, scikit-learn, PyTorch et Matplotlib \citep{harris2020,virtanen2020,mckinney2010,pedregosa2011,paszke2019,hunter2007}. Le GARCH estimé en un seul passage sur validation et test s'écarte de celui du projet initial d'au plus \GarchEcartMax{} en valeur relative.
+\paragraph{Reproductibilité.} Un seul point d'entrée (\texttt{run\_all.py}) refait toutes les expériences à partir des données figées, dans des clones propres du dépôt, et compare chaque fichier produit à celui du dépôt ; le script final y est relancé à partir du commit gelé. Sur \ReprodFichiers{} fichiers comparés, \ReprodIdentiques{} sont identiques, dont les \ReprodGelIdentiques{} du test final relancé ; \ReprodArrondi{} autres ne diffèrent qu'à l'arrondi machine (au plus \ReprodEcartMax{}), un par des durées d'exécution, et un fichier exporté hors du code est retrouvé à l'identique. Aucun chiffre de ce rapport ne change. Le code est écrit en Python avec NumPy, SciPy, pandas, scikit-learn, PyTorch et Matplotlib \citep{harris2020,virtanen2020,mckinney2010,pedregosa2011,paszke2019,hunter2007}. Le GARCH estimé en un seul passage sur validation et test s'écarte de celui du projet initial d'au plus \GarchEcartMax{} en valeur relative.
 
 %=====================================================================
 \section{Discussion et limites}
@@ -468,7 +469,7 @@ Mesures d'incertitude & intervalles à 95\,\% par bootstrap par blocs, Newey-Wes
 Tests statistiques et correction pour tests multiples & section 4.5 : Holm (principal), Benjamini-Hochberg (secondaire), Deflated Sharpe \\
 Nombre d'essais et sélection de modèles & registre des 121 stratégies (\texttt{experiments/E8\_registre/}) \\
 Environnement de calcul et durées & \texttt{requirements-lock.txt} ; \texttt{environment.json} de chaque expérience \\
-Reproduction complète & \texttt{run\_all.py} dans des clones propres, comparaison fichier par fichier \\
+Reproduction complète & \texttt{run\_all.py} dans des clones propres : \ReprodIdentiques{} fichiers identiques sur \ReprodFichiers{} (\texttt{experiments/E13\_reproduction/}) \\
 Résultats négatifs rapportés & toutes les hypothèses et les 7 analyses de robustesse \\
 \bottomrule
 \end{tabularx}

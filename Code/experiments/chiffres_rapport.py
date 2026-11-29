@@ -2,10 +2,13 @@
 
 Écrit :
   rapport/chiffres.tex          : une macro LaTeX par chiffre cité dans le texte (ex. \\SharpeSTrois) ;
-  rapport/tables/*.tex          : les tableaux de résultats du rapport.
+  rapport/tables/*.tex          : les tableaux de résultats du rapport ;
+  rapport/chiffres_reproduction.tex : les chiffres de la reproduction (E13), à part : run_all.py
+                                  régénère chiffres.tex pendant la reproduction, avant d'en écrire le
+                                  résultat, qui ne peut donc pas y figurer sans circularité.
 Le vérificateur (verifier_chiffres.py) contrôle ensuite que le texte n'en tape aucun à la main.
 
-Sources : E12 (test final), E9 (contrôles), E10 et E11 (validation), E8 (registre).
+Sources : E12 (test final), E9 (contrôles), E10 et E11 (validation), E8 (registre) ; E13 (reproduction).
 Usage : .venv/bin/python Code/experiments/chiffres_rapport.py"""
 import json
 import re
@@ -17,6 +20,7 @@ from common import EXP, ROOT
 
 RAPPORT = ROOT / "rapport"
 E12, E9, E10, E11 = EXP / "E12_test_final", EXP / "E9_controles", EXP / "E10_repetition", EXP / "E11_robustesse"
+E13 = EXP / "E13_reproduction"
 MOINS = r"\ensuremath{-}"
 
 
@@ -206,6 +210,35 @@ def macros():
 
 
 ## ---- tableaux ----
+def sci(x):
+    """Notation scientifique à 2 chiffres significatifs : 8,6 × 10^{-8}."""
+    mant, expo = f"{x:.1e}".split("e")
+    return r"\ensuremath{" + mant.replace(".", "{,}") + r"\times 10^{" + str(int(expo)) + "}}"
+
+
+def macros_reproduction():
+    """Chiffres de la reproduction E13 (second passage), écrits dans un fichier à part."""
+    r = json.loads((E13 / "resume.json").read_text())
+    c = pd.read_csv(E13 / "comparaison.csv")
+    identiques = c.statut.str.startswith("identique")
+    # Les fichiers environment.json ne contiennent, hors durées, que des réglages : leur écart est une
+    # durée d'exécution (journal, phase 6.1), pas un arrondi.
+    arrondi = c[(c.statut == "écart numérique") & ~c.fichier.str.endswith("environment.json")]
+    gel = c[c.clone == "gel"]
+    R = {"ReprodFichiers": str(r["fichiers_compares"]),
+         "ReprodIdentiques": str(int(identiques.sum())),
+         "ReprodAutres": str(int((~identiques).sum())),
+         "ReprodGel": str(len(gel)),
+         "ReprodGelIdentiques": str(int(gel.statut.str.startswith("identique").sum())),
+         # Les PDF « différents » ont été examinés un par un (journal, phase 6.1) : seules des
+         # coordonnées diffèrent, à 10^-10 point près, du fait de l'arrondi du CSV qu'ils tracent.
+         "ReprodArrondi": str(len(arrondi) + int((c.statut == "différent (PDF)").sum())),
+         "ReprodEcartMax": sci(arrondi.ecart_max.max()),
+         "ReprodNonRegeneres": str(int((c.statut == "non régénéré").sum()))}
+    assert int(R["ReprodFichiers"]) == len(c)
+    return R
+
+
 def tableau(nom, entete, lignes, alignement, notes=None):
     corps = [r"\begin{tabular}{" + alignement + "}", r"\toprule", " & ".join(entete) + r" \\", r"\midrule"]
     for ligne in lignes:
@@ -295,6 +328,13 @@ def main():
     RAPPORT.mkdir(exist_ok=True)
     (RAPPORT / "chiffres.tex").write_text("\n".join(lignes) + "\n", encoding="utf-8")
     print(f"{len(M)} macros, 3 tableaux écrits dans {RAPPORT}")
+    if (E13 / "resume.json").exists():
+        R = macros_reproduction()
+        lignes = ["% Généré par Code/experiments/chiffres_rapport.py à partir de experiments/E13_reproduction/ :",
+                  "% ne pas modifier à la main."]
+        lignes += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in R.items()]
+        (RAPPORT / "chiffres_reproduction.tex").write_text("\n".join(lignes) + "\n", encoding="utf-8")
+        print(f"{len(R)} macros de la reproduction écrites")
 
 
 if __name__ == "__main__":

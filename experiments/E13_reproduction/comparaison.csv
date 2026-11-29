@@ -1,0 +1,283 @@
+fichier,clone,statut,ecart_max
+docs/figures/fig01_decoupage_walk_forward.pdf,tete,identique hors dates,0.0
+docs/figures/fig01_decoupage_walk_forward.png,tete,identique,0.0
+docs/paquet_equipe/figures/fig01_decoupage_walk_forward.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig02_pipeline.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig02_pipeline.png,tete,identique,0.0
+docs/paquet_equipe/figures/fig03_protocole.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig03_protocole.png,tete,identique,0.0
+docs/paquet_equipe/figures/fig04_bloc1_r2os_holm.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig05_bloc1_lambda_cv.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig06_bloc1_grille_foret.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig07_bloc1_selection_vs_combinaison.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig08_bloc1_poids_stacking.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig09_bloc1_stabilite_mixt.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig10_bloc1_importance_permutation.pdf,tete,différent (PDF),
+docs/paquet_equipe/figures/fig11_bloc1_frequence_selection.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig12_bloc2_qlike.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig13_bloc2_vol_eurusd.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig14_bloc2_ablation_signal.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig15_bloc3_roc_calibration.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig16_bloc3_placebo.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig17_bloc3_permutation_auc.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig18_bloc3_risque_couverture.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig19_ablation_escalier.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig20_ablation_valeur_cumulee.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/figures/fig21_lstm_contre_ridge.pdf,tete,identique hors dates,0.0
+docs/paquet_equipe/tableaux/tab01_bloc1_holm.csv,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab01_bloc1_holm.tex,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab02_bloc1_cv_lambda.csv,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab02_bloc1_cv_lambda.tex,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab03_bloc1_selection_combinaison.csv,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab03_bloc1_selection_combinaison.tex,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab04_bloc2_volatilite.csv,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab04_bloc2_volatilite.tex,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab05_bloc3_discrimination.csv,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab05_bloc3_discrimination.tex,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab06_bloc3_risque_couverture.csv,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab06_bloc3_risque_couverture.tex,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab07_ablation.csv,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab07_ablation.tex,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab08_lstm.csv,tete,identique,0.0
+docs/paquet_equipe/tableaux/tab08_lstm.tex,tete,identique,0.0
+experiments/E0_reference_mac/environment.json,tete,écart numérique,44.5
+experiments/E0_reference_mac/outputs/classifier_long.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/classifier_short.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/comparison_legs.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/comparison_nav.png,tete,identique,0.0
+experiments/E0_reference_mac/outputs/comparison_performance.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/comparison_signal_weeks.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/comparison_yearly_returns.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/classifier_long.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/classifier_short.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/equity_all_methods.png,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/equity_vs_random.png,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/nav_one_pager.png,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/one_pager_metrics.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/performance_classifier.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/performance_final.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/random_percentile.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/threshold_diagnostics.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/weekly_returns.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/corrected/yearly_returns.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/equity_all_methods.png,tete,identique,0.0
+experiments/E0_reference_mac/outputs/equity_vs_random.png,tete,identique,0.0
+experiments/E0_reference_mac/outputs/mixt_features.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/mixt_features_summary.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/mixt_selection.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/feature_usage.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/forecast_accuracy.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/meta_classifier.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/meta_coefficients.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/rank_ic.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/rf_importance.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/strategy_by_model.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/summary.json,tete,identique,0.0
+experiments/E0_reference_mac/outputs/ml/volatility_benchmarks.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/nav_one_pager.png,tete,identique,0.0
+experiments/E0_reference_mac/outputs/one_pager_metrics.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/performance_classifier.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/performance_final.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/random_percentile.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/return_rmse.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/sharpe_mae.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/sharpe_r2.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/sharpe_rmse.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/threshold_diagnostics.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/validation_r2.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/volatility_metrics.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/weekly_returns.csv,tete,identique,0.0
+experiments/E0_reference_mac/outputs/yearly_returns.csv,tete,identique,0.0
+experiments/E10_repetition/ablation.csv,tete,identique,0.0
+experiments/E10_repetition/ablation_reseaux.csv,tete,identique,0.0
+experiments/E10_repetition/choix.json,tete,identique,0.0
+experiments/E10_repetition/effets.csv,tete,identique,0.0
+experiments/E10_repetition/effets_reseaux.csv,tete,identique,0.0
+experiments/E10_repetition/environment.json,tete,identique hors durées,0.0
+experiments/E10_repetition/escalier.csv,tete,identique,0.0
+experiments/E10_repetition/fiabilite.csv,tete,identique,0.0
+experiments/E10_repetition/fig_escalier.pdf,tete,identique hors dates,0.0
+experiments/E10_repetition/fig_escalier.png,tete,identique,0.0
+experiments/E10_repetition/fig_fiabilite.pdf,tete,identique hors dates,0.0
+experiments/E10_repetition/fig_fiabilite.png,tete,identique,0.0
+experiments/E10_repetition/fig_grilles.pdf,tete,identique hors dates,0.0
+experiments/E10_repetition/fig_grilles.png,tete,identique,0.0
+experiments/E10_repetition/filtre_non_circulaire.csv,tete,identique,0.0
+experiments/E10_repetition/filtres.csv,tete,identique,0.0
+experiments/E10_repetition/grille_classifieur.csv,tete,identique,0.0
+experiments/E10_repetition/grille_reseaux.csv,tete,identique,0.0
+experiments/E10_repetition/h1.csv,tete,identique,0.0
+experiments/E10_repetition/h1_devises.csv,tete,identique,0.0
+experiments/E10_repetition/h1_ic.csv,tete,identique,0.0
+experiments/E10_repetition/h2_devises.csv,tete,identique,0.0
+experiments/E10_repetition/h3.csv,tete,identique,0.0
+experiments/E10_repetition/h4.csv,tete,identique,0.0
+experiments/E10_repetition/precision.csv,tete,identique,0.0
+experiments/E10_repetition/regles.csv,tete,identique,0.0
+experiments/E10_repetition/resume.json,tete,identique hors durées,0.0
+experiments/E10_repetition/scores_selection.json,tete,identique,0.0
+experiments/E10_repetition/secondaires_BH.csv,tete,identique,0.0
+experiments/E10_repetition/strategies.csv,tete,identique,0.0
+experiments/E10_repetition/verification.json,tete,identique,0.0
+experiments/E11_robustesse/courbe_specification.csv,tete,identique,0.0
+experiments/E11_robustesse/ecart_taux_decales.csv,tete,identique,0.0
+experiments/E11_robustesse/environment.json,tete,identique,0.0
+experiments/E11_robustesse/fig_courbe_specification.pdf,tete,identique hors dates,0.0
+experiments/E11_robustesse/fig_courbe_specification.png,tete,identique,0.0
+experiments/E11_robustesse/resume.json,tete,identique hors durées,0.0
+experiments/E12_verification/choix_validation_complete.json,tete,identique,0.0
+experiments/E12_verification/verification.json,tete,identique,0.0
+experiments/E1_1_precision/environment.json,tete,identique,0.0
+experiments/E1_1_precision/fig_r2os_heatmap.pdf,tete,identique hors dates,0.0
+experiments/E1_1_precision/fig_r2os_heatmap.png,tete,identique,0.0
+experiments/E1_1_precision/precision_par_modele.csv,tete,identique,0.0
+experiments/E1_1_precision/resume_holm.csv,tete,identique,0.0
+experiments/E1_2_cv_lambda/choix.json,tete,identique,0.0
+experiments/E1_2_cv_lambda/environment.json,tete,identique hors durées,0.0
+experiments/E1_2_cv_lambda/fig_lambda_temps.pdf,tete,identique hors dates,0.0
+experiments/E1_2_cv_lambda/fig_lambda_temps.png,tete,identique,0.0
+experiments/E1_2_cv_lambda/precision_par_schema.csv,tete,identique,0.0
+experiments/E1_2_cv_lambda/resume_schemas.csv,tete,identique,0.0
+experiments/E1_3_rf_tuning/choix.json,tete,identique,0.0
+experiments/E1_3_rf_tuning/environment.json,tete,identique hors durées,0.0
+experiments/E1_3_rf_tuning/fig_grille_foret.pdf,tete,identique hors dates,0.0
+experiments/E1_3_rf_tuning/fig_grille_foret.png,tete,identique,0.0
+experiments/E1_3_rf_tuning/precision_grille.csv,tete,identique,0.0
+experiments/E1_3_rf_tuning/resume_grille_validation.csv,tete,identique,0.0
+experiments/E1_4_combinaison/choix.json,tete,identique,0.0
+experiments/E1_4_combinaison/environment.json,tete,identique,0.0
+experiments/E1_4_combinaison/fig_poids_stacking.pdf,tete,identique hors dates,0.0
+experiments/E1_4_combinaison/fig_poids_stacking.png,tete,identique,0.0
+experiments/E1_4_combinaison/fig_selection_vs_combinaison.pdf,tete,identique hors dates,0.0
+experiments/E1_4_combinaison/fig_selection_vs_combinaison.png,tete,identique,0.0
+experiments/E1_4_combinaison/poids_stacking.csv,tete,identique,0.0
+experiments/E1_4_combinaison/precision_variantes.csv,tete,identique,0.0
+experiments/E1_4_combinaison/resume_variantes.csv,tete,identique,0.0
+experiments/E1_5_stabilite_mixt/environment.json,tete,identique,0.0
+experiments/E1_5_stabilite_mixt/fig_stabilite_mixt.pdf,tete,identique hors dates,0.0
+experiments/E1_5_stabilite_mixt/fig_stabilite_mixt.png,tete,identique,0.0
+experiments/E1_5_stabilite_mixt/frequences_selection.csv,tete,identique,0.0
+experiments/E1_5_stabilite_mixt/resume_stabilite.csv,tete,identique,0.0
+experiments/E1_6_importance/environment.json,tete,identique,0.0
+experiments/E1_6_importance/fig_frequence_selection.pdf,tete,identique hors dates,0.0
+experiments/E1_6_importance/fig_frequence_selection.png,tete,identique,0.0
+experiments/E1_6_importance/fig_importance_permutation.pdf,tete,différent (PDF),
+experiments/E1_6_importance/fig_importance_permutation.png,tete,identique,0.0
+experiments/E1_6_importance/frequence_selection_lineaire.csv,tete,identique,0.0
+experiments/E1_6_importance/importance_permutation.csv,tete,écart numérique,2.5890747878953846e-16
+experiments/E1_6_importance/r2_validation_base.csv,tete,identique,0.0
+experiments/E2_volatilite/ablation_signal.csv,tete,identique,0.0
+experiments/E2_volatilite/choix.json,tete,identique,0.0
+experiments/E2_volatilite/diebold_mariano.csv,tete,identique,0.0
+experiments/E2_volatilite/environment.json,tete,identique,0.0
+experiments/E2_volatilite/fig_ablation_signal.pdf,tete,identique hors dates,0.0
+experiments/E2_volatilite/fig_ablation_signal.png,tete,identique,0.0
+experiments/E2_volatilite/fig_qlike.pdf,tete,identique hors dates,0.0
+experiments/E2_volatilite/fig_qlike.png,tete,identique,0.0
+experiments/E2_volatilite/fig_vol_eurusd.pdf,tete,identique hors dates,0.0
+experiments/E2_volatilite/fig_vol_eurusd.png,tete,identique,0.0
+experiments/E2_volatilite/precision_volatilite.csv,tete,identique,0.0
+experiments/E2_volatilite/qlike_moyenne.csv,tete,identique,0.0
+experiments/E2_volatilite/resume_diebold_mariano.csv,tete,identique,0.0
+experiments/E3_meta/aurc.csv,tete,identique,0.0
+experiments/E3_meta/discrimination_calibration.csv,tete,identique,0.0
+experiments/E3_meta/environment.json,tete,identique hors durées,0.0
+experiments/E3_meta/fig_permutation_auc.pdf,tete,identique hors dates,0.0
+experiments/E3_meta/fig_permutation_auc.png,tete,identique,0.0
+experiments/E3_meta/fig_placebo.pdf,tete,identique hors dates,0.0
+experiments/E3_meta/fig_placebo.png,tete,identique,0.0
+experiments/E3_meta/fig_risque_couverture.pdf,tete,identique hors dates,0.0
+experiments/E3_meta/fig_risque_couverture.png,tete,identique,0.0
+experiments/E3_meta/fig_roc_calibration.pdf,tete,identique hors dates,0.0
+experiments/E3_meta/fig_roc_calibration.png,tete,identique,0.0
+experiments/E3_meta/performance_reference.csv,tete,identique,0.0
+experiments/E3_meta/permutation_auc.csv,tete,identique,0.0
+experiments/E3_meta/resume.json,tete,identique,0.0
+experiments/E3_meta/risque_couverture.csv,tete,identique,0.0
+experiments/E3_meta/seuils_validation.csv,tete,identique,0.0
+experiments/E4_ablation/ablation_annees.csv,tete,identique,0.0
+experiments/E4_ablation/ablation_performance.csv,tete,identique,0.0
+experiments/E4_ablation/choix.json,tete,identique,0.0
+experiments/E4_ablation/choix_emboite.csv,tete,identique,0.0
+experiments/E4_ablation/environment.json,tete,identique,0.0
+experiments/E4_ablation/essais_pour_dsr.csv,tete,identique,0.0
+experiments/E4_ablation/fig_escalier_ablation.pdf,tete,identique hors dates,0.0
+experiments/E4_ablation/fig_escalier_ablation.png,tete,identique,0.0
+experiments/E4_ablation/fig_valeur_cumulee.pdf,tete,identique hors dates,0.0
+experiments/E4_ablation/fig_valeur_cumulee.png,tete,identique,0.0
+experiments/E5_lstm/choix.json,tete,identique,0.0
+experiments/E5_lstm/environment.json,tete,identique hors durées,0.0
+experiments/E5_lstm/fig_lstm_contre_ridge.pdf,tete,identique hors dates,0.0
+experiments/E5_lstm/fig_lstm_contre_ridge.png,tete,identique,0.0
+experiments/E5_lstm/grille_validation.csv,tete,identique,0.0
+experiments/E5_lstm/precision_lstm_ridge.csv,tete,identique,0.0
+experiments/E5_lstm/resume.csv,tete,identique,0.0
+experiments/E8_registre/registre_essais.csv,tete,identique,0.0
+experiments/E8_registre/resume.json,tete,identique,0.0
+experiments/E9_controles/controles_h1.csv,tete,identique,0.0
+experiments/E9_controles/controles_meta.csv,tete,identique,0.0
+experiments/E9_controles/courbe_puissance.csv,tete,identique,0.0
+experiments/E9_controles/effet_minimal_detectable.json,tete,identique,0.0
+experiments/E9_controles/environment.json,tete,identique hors durées,0.0
+experiments/E9_controles/series_h1.npz,tete,non régénéré,
+outputs/nn/ablation.csv,tete,identique,0.0
+outputs/nn/cls_abstention.csv,tete,identique,0.0
+outputs/nn/cls_results.csv,tete,écart numérique,4.322150970459404e-09
+outputs/nn/cond_results.csv,tete,écart numérique,8.586635202867399e-08
+outputs/nn/meta_on_nn.csv,tete,identique,0.0
+outputs/nn/results.csv,tete,identique,0.0
+outputs/nn/tuning.csv,tete,identique,0.0
+rapport/chiffres.tex,tete,identique,0.0
+rapport/figures/annexe_escalier.pdf,tete,identique,0.0
+rapport/figures/annexe_grilles.pdf,tete,identique,0.0
+rapport/figures/annexe_importance.pdf,tete,différent (PDF),
+rapport/figures/annexe_lstm.pdf,tete,identique hors dates,0.0
+rapport/figures/annexe_risque_couverture.pdf,tete,identique hors dates,0.0
+rapport/figures/annexe_robustesse_validation.pdf,tete,identique hors dates,0.0
+rapport/figures/annexe_stabilite_mixt.pdf,tete,identique hors dates,0.0
+rapport/figures/annexe_valeur_cumulee.pdf,tete,identique hors dates,0.0
+rapport/figures/annexe_vol_eurusd.pdf,tete,identique hors dates,0.0
+rapport/figures/fig3_h1.pdf,tete,identique,0.0
+rapport/figures/fig4_h2.pdf,tete,identique,0.0
+rapport/figures/fig5_h3.pdf,tete,identique,0.0
+rapport/figures/fig6_h4.pdf,tete,identique,0.0
+rapport/figures/fig7_ablation.pdf,tete,identique,0.0
+rapport/figures/fig8_robustesse.pdf,tete,identique,0.0
+rapport/tables/hypotheses.tex,tete,identique,0.0
+rapport/tables/precision.tex,tete,identique,0.0
+rapport/tables/strategies.tex,tete,identique,0.0
+experiments/E12_test_final/ablation.csv,gel,identique,0.0
+experiments/E12_test_final/ablation_reseaux.csv,gel,identique,0.0
+experiments/E12_test_final/choix.json,gel,identique,0.0
+experiments/E12_test_final/effets.csv,gel,identique,0.0
+experiments/E12_test_final/effets_reseaux.csv,gel,identique,0.0
+experiments/E12_test_final/environment.json,gel,identique,0.0
+experiments/E12_test_final/escalier.csv,gel,identique,0.0
+experiments/E12_test_final/fiabilite.csv,gel,identique,0.0
+experiments/E12_test_final/fig_escalier.pdf,gel,identique hors dates,0.0
+experiments/E12_test_final/fig_escalier.png,gel,identique,0.0
+experiments/E12_test_final/fig_fiabilite.pdf,gel,identique hors dates,0.0
+experiments/E12_test_final/fig_fiabilite.png,gel,identique,0.0
+experiments/E12_test_final/fig_grilles.pdf,gel,identique hors dates,0.0
+experiments/E12_test_final/fig_grilles.png,gel,identique,0.0
+experiments/E12_test_final/filtre_non_circulaire.csv,gel,identique,0.0
+experiments/E12_test_final/filtres.csv,gel,identique,0.0
+experiments/E12_test_final/grille_classifieur.csv,gel,identique,0.0
+experiments/E12_test_final/grille_reseaux.csv,gel,identique,0.0
+experiments/E12_test_final/h1.csv,gel,identique,0.0
+experiments/E12_test_final/h1_devises.csv,gel,identique,0.0
+experiments/E12_test_final/h1_ic.csv,gel,identique,0.0
+experiments/E12_test_final/h2_devises.csv,gel,identique,0.0
+experiments/E12_test_final/h3.csv,gel,identique,0.0
+experiments/E12_test_final/h4.csv,gel,identique,0.0
+experiments/E12_test_final/precision.csv,gel,identique,0.0
+experiments/E12_test_final/regles.csv,gel,identique,0.0
+experiments/E12_test_final/resume.json,gel,identique hors durées,0.0
+experiments/E12_test_final/robustesse/courbe_specification.csv,gel,identique,0.0
+experiments/E12_test_final/robustesse/ecart_taux_decales.csv,gel,identique,0.0
+experiments/E12_test_final/robustesse/fig_courbe_specification.pdf,gel,identique hors dates,0.0
+experiments/E12_test_final/robustesse/fig_courbe_specification.png,gel,identique,0.0
+experiments/E12_test_final/robustesse/resume.json,gel,identique hors durées,0.0
+experiments/E12_test_final/scores_selection.json,gel,identique,0.0
+experiments/E12_test_final/secondaires_BH.csv,gel,identique,0.0
+experiments/E12_test_final/strategies.csv,gel,identique,0.0

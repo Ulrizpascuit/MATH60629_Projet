@@ -10,12 +10,12 @@ chaque résultat, la littérature) est dans [`JOURNAL_PROJET.md`](JOURNAL_PROJET
 > fois**, le 29 novembre 2026. Les faiblesses listées dans la section 8 de la V1 ont toutes été traitées
 > (section 8 ci-dessous).
 
-**État au moment du push :**
+**État (second push, 29 novembre 2026, soir) :**
 - ☑ test final lancé une fois, résultats dans `experiments/E12_test_final/` ;
 - ☑ test final relancé au commit de gel dans un clone propre : 35 fichiers sur 35 identiques ;
-- ◐ **reproduction complète du reste (E0 à E11) depuis un clone propre : encore en cours ; résultat
-  ajouté ce soir par un second push sur la même branche. Vous pouvez commencer sans l'attendre
-  (section 10)** ;
+- ☑ **reproduction complète (E0 à E11, analyses d'Ulrich, chiffres du rapport) depuis un clone propre :
+  terminée. Rien ne change dans les résultats, les chiffres ni les figures ; vous n'avez rien à
+  ajuster (section 10)** ;
 - ☑ brouillon de rapport complet dans `rapport/` (section 9).
 
 ---
@@ -166,11 +166,10 @@ comptent pas dans les 13 pages. Si vous reprenez des chiffres du brouillon, pren
 `verifier_chiffres.py` contrôle qu'aucun chiffre n'est tapé à la main. Compiler : `tectonic main.tex`
 dans `rapport/` (ou pdfLaTeX avec BibTeX).
 
-## 10. La reproduction en cours (E13) : à quoi elle sert
+## 10. La reproduction (E13) : à quoi elle sert et ce qu'elle donne
 
-> **⚠ Une dernière exécution tourne encore au moment de ce push.** Son résultat sera poussé ce soir sur
-> cette même branche. Vous pouvez commencer la présentation et l'affiche dès maintenant ; ce soir,
-> vérifiez la mise à jour au cas où il faudrait ajuster quelque chose.
+> **☑ Terminée le 29 novembre au soir. Rien à ajuster :** aucun chiffre, tableau ni figure du rapport
+> ne change (résultat ci-dessous).
 
 **Ce que c'est.** On refait tout le projet de zéro, dans une copie vierge du dépôt, à partir des seules
 données figées et du code : chaque fichier de résultats est d'abord effacé, puis régénéré par les
@@ -188,9 +187,22 @@ corriger (journal, phase 6.1).
 restent ceux de l'exécution unique du 29 novembre (`experiments/E12_test_final/`) ; si un écart
 apparaît, il sera rapporté et expliqué, jamais substitué (DF-32).
 
-**Pour l'affiche ou la présentation**, si vous voulez le mentionner, sans donner de résultat :
+**Résultat.** 282 fichiers comparés, **274 identiques** (dont les 35 du test final au commit de gel).
+Les 8 autres, expliqués un par un dans le journal (phase 6.1) :
+- 6 ne diffèrent qu'à l'arrondi machine, avec un écart d'au plus 8,6 × 10⁻⁸ :
+  - les deux fichiers d'Ulrich déjà connus (float32, DF-03) ;
+  - l'importance par permutation, calculée en parallèle, et ses 3 figures, où l'écart est invisible ;
+- 1 ne diffère que par des durées d'exécution ;
+- 1 n'est pas produit par le code : il a été exporté à part, et l'exportation refaite à partir du clone
+  redonne le même contenu, à l'identique.
+
+`rapport/chiffres.tex`, les tableaux et les figures 3 à 8 sont identiques à l'octet.
+
+**Pour l'affiche ou la présentation**, si vous voulez le mentionner :
 « Reproductibilité : tout le projet est refait automatiquement depuis une copie vierge du dépôt
 (`run_all.py`), et chaque fichier régénéré est comparé à celui du dépôt. »
+Version avec le résultat : « … 274 fichiers sur 282 identiques ; les autres ne diffèrent qu'à l'arrondi
+machine ou par des durées, et aucun résultat ne change. »
 
 ## 11. Reproduire
 
@@ -200,12 +212,13 @@ apparaît, il sera rapporté et expliqué, jamais substitué (DF-32).
 
 `run_all.py` clone le dépôt, efface tous les fichiers de résultats suivis, refait E0 à E11, les analyses
 d'Ulrich, les contrôles du script final et les chiffres du rapport, relance le test final au commit de
-gel, puis compare chaque fichier régénéré à celui du dépôt. Durée : environ 11 h sur un Mac (3 h pour le
-test final, 3 h pour les contrôles E9). Le premier passage a révélé deux erreurs d'ordre dans les étapes
-(journal, phase 6.1), corrigées ; le second est en cours au moment de ce push (section 10).
+gel, puis compare chaque fichier régénéré à celui du dépôt. Durée sur un Mac : environ 10 h, soit
+6 h 56 sans le test final, dont 3 h pour les contrôles E9, plus 3 h 09 pour le test final. Le premier
+passage a révélé deux erreurs d'ordre dans les étapes (journal, phase 6.1), corrigées ; le second a
+tout refait sans erreur (section 10).
 
 ## 12. Ce qui reste à faire
 
-- **Anis (ce soir) :** résultat de la reproduction complète dans le journal, la ligne E13 et le rapport,
-  puis second push sur cette branche.
+- **Anis :** relecture et réécriture du brouillon `rapport/main.tex`, poussées ensuite sur cette branche
+  (les chiffres ne changent pas).
 - **Équipe :** présentation et affiche ; rédaction de votre rapport.

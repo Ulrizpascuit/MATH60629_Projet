@@ -11,9 +11,11 @@ ont été pré-enregistrées, puis le test a été lancé une seule fois (29 nov
 **Pour commencer : [`docs/SYNTHESE_POUR_EQUIPE.md`](docs/SYNTHESE_POUR_EQUIPE.md)**, qui résume la
 question, le protocole, les résultats, et dit où se trouve chaque chose.
 
-> **29 novembre 2026 :** une dernière exécution de reproduction (`run_all.py`) tourne encore ; son
-> résultat sera poussé le soir même sur cette branche. Elle ne change pas les résultats officiels du
-> test final (synthèse, section 10).
+> **Reproduction (29 novembre 2026) :** `run_all.py` a tout refait depuis des clones vierges du dépôt.
+> 274 fichiers sur 282 sont identiques. Parmi les 8 autres, 7 ne diffèrent qu'à l'arrondi machine ou
+> par des durées ; 1 avait été exporté à part, et son contenu est retrouvé à l'identique. Aucun résultat,
+> chiffre ou figure du rapport ne change (synthèse, section 10 ; journal,
+> phase 6.1).
 
 | Dossier ou fichier | Contenu |
 |---|---|
@@ -27,7 +29,7 @@ question, le protocole, les résultats, et dit où se trouve chaque chose.
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements-lock.txt
 .venv/bin/python -m pytest -q tests
-.venv/bin/python run_all.py --dossier <dossier neuf>      # ~11 h
+.venv/bin/python run_all.py --dossier <dossier neuf>      # ~10 h
 ```
 
 La suite de ce fichier décrit le projet d'origine (MATH60610A), en anglais.

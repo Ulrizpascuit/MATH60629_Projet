@@ -1736,12 +1736,44 @@ fichiers y étaient encore présents.
   vérifié son commit et l'absence de modification. On évite ainsi de refaire 3 h de calcul déjà
   reproduites ; le journal du premier passage est gardé (`experiments/logs/e13_reproduction_passage1.log`).
 
+*Second passage (29 nov. 2026, commit 757e37f) : terminé ☑, en 6 h 56.* Journal :
+`experiments/logs/e13_reproduction.log` ; résultats : `experiments/E13_reproduction/`. Les 25 étapes
+se terminent sans erreur, et les deux corrections du premier passage fonctionnent : E7 passe, et E4
+compte bien 29 essais (ses 12 fichiers sont identiques, liste pour le DSR comprise).
+- **282 fichiers comparés** (247 du clone courant, 35 du clone de gel repris du premier passage) :
+  **274 identiques** (212 à l'octet, 52 PDF hors dates, 10 JSON hors durées).
+- **Aucun chiffre du rapport n'est touché :** `rapport/chiffres.tex` et les trois tableaux de
+  `rapport/tables/` sont identiques à l'octet, comme les figures 3 à 8.
+- **Les 8 autres fichiers, un par un :**
+  - `outputs/nn/cls_results.csv` et `outputs/nn/cond_results.csv` (analyses d'Ulrich) : écarts d'au plus
+    4,3 × 10⁻⁹ et 8,6 × 10⁻⁸, déjà connus et expliqués à la phase 0.2 (arrondi en float32, DF-03).
+  - `experiments/E1_6_importance/importance_permutation.csv` : écarts d'au plus 2,6 × 10⁻¹⁶, soit le
+    dernier chiffre binaire d'un nombre de l'ordre de 10⁻³. La forêt et l'importance par permutation
+    sont calculées en parallèle (`n_jobs=-1`), et l'ordre des additions entre les fils de calcul change
+    d'un lancement à l'autre. L'ordre des 15 variables est le même.
+  - les trois PDF de cette figure (`experiments/E1_6_importance/fig_importance_permutation.pdf`, sa copie
+    `docs/paquet_equipe/figures/fig10_bloc1_importance_permutation.pdf` et
+    `rapport/figures/annexe_importance.pdf`) : trois coordonnées de points diffèrent à la 10ᵉ décimale
+    (10⁻¹⁰ point typographique), conséquence directe du fichier précédent. La différence est invisible.
+  - `experiments/E0_reference_mac/environment.json` : seules les durées d'exécution diffèrent (écart
+    maximal 44,5 s). La comparaison ignore les clés `seconds` et `secondes`, mais pas `total_seconds`.
+    Le code de comparaison n'est pas corrigé après coup ; l'écart est rapporté tel quel.
+  - `experiments/E9_controles/series_h1.npz` : non régénéré. Ce fichier a été exporté le 28 nov. par un
+    court script ponctuel, à partir du cache des tirages (`experiments/E9_controles/cache/complet_a5/`),
+    et non par `e9_controles.py`. Vérification faite sur le clone : la même exportation, appliquée au
+    cache qu'il a régénéré, redonne les 200 séries du dépôt à l'identique (écart 0).
+- **Conclusion :** tout le projet se refait depuis un clone vierge, et le test final se refait au commit
+  de gel. Les seuls écarts sont au niveau de l'arrondi machine ou des durées, et aucun ne touche un
+  résultat.
+
 *6.2 Documenter.* Anis a demandé le 29 novembre 2026 que le rapport soit rédigé dans le dépôt
 (dossier `rapport/`, LaTeX, compilé localement avec tectonic) ; Overleaf n'est pas modifié.
 - **Chiffres :** `Code/experiments/chiffres_rapport.py` écrit `rapport/chiffres.tex` (une macro LaTeX
   par chiffre cité) et les tableaux `rapport/tables/*.tex`, à partir des CSV de E8 à E12.
   `Code/experiments/verifier_chiffres.py` vérifie que ces fichiers sont à jour et que le texte ne tape
   aucun nombre décimal à la main, hors constantes de conception pré-enregistrées (τ, seuils, 0,95…).
+  Les chiffres de la reproduction (E13) vont dans un fichier à part, `rapport/chiffres_reproduction.tex` :
+  `run_all.py` régénère `chiffres.tex` pendant la reproduction, avant d'en avoir écrit le résultat.
 - **Figures :** `Code/experiments/figures_rapport.py` produit les figures 3 à 8 du texte et la figure
   d'équité du réglage, et rassemble les figures d'annexe produites par les expériences. Les figures 1
   et 2 (protocole et chaîne) sont dessinées en TikZ dans `rapport/main.tex`.
@@ -1794,7 +1826,7 @@ Chaque variante est inscrite **avant** d'être évaluée sur le test.
 | E10 | 8 (phase 3) | Répétition générale du script final : choix sur la 1re moitié de la validation, évaluation sur la 2e (177 semaines) ; vérification croisée avec E0, E1.2, E1.3 et les choix de la section 2 | oui (1re moitié, règles de la section 2) | non (validation seulement) | vérification identique ; aucune hypothèse soutenue ; S3 : Sharpe 0,34, DSR 0,10, placebo p = 0,23 | `experiments/E10_repetition/` |
 | E11 | 8 (phase 4) | Analyses de robustesse de la section 8 (7 analyses, 20 variantes) sur la 2e moitié de la validation, choix de la 1re moitié imposés (A6) | — (choix imposés) | non (validation seulement) | taux décalés : R²_OS plus bas pour les 4 familles (Moyenne 2,38 → 0,26 %) ; DSR de S3 0,100 (N = 121), 0,091 (N = 156) | `experiments/E11_robustesse/` |
 | E12 | 8 (phase 5) | Test final, lancé une fois : choix sur toute la validation (identiques à la section 2), évaluation sur le test (260 semaines) de H1 à H4, ablation, placebo, DSR (N = 121), robustesse (A6) et écart des taux décalés (A7) | oui (toute la validation, règles de la section 2) | oui, une fois (commit 63c6d82) | aucune hypothèse soutenue ; S3 Sharpe 0,88, DSR 0,19 (N = 121), placebo p = 0,11 ; taux décalés : S3 −0,62 | `experiments/E12_test_final/` |
-| E13 | 8 (phase 6) | Reproduction complète depuis des clones propres (`run_all.py`) : E0 à E11 au commit courant, test final au commit de gel 63c6d82 (DF-32) | — | reproduction du code gelé, pas une nouvelle évaluation (E12 reste officiel) | test final au commit de gel : 35 fichiers sur 35 identiques (premier passage) ; E0 à E11 : second passage en cours (le premier s'est arrêté à E7, DF-34) | `experiments/E13_reproduction/` |
+| E13 | 8 (phase 6) | Reproduction complète depuis des clones propres (`run_all.py`) : E0 à E11 au commit courant, test final au commit de gel 63c6d82 (DF-32) | — | reproduction du code gelé, pas une nouvelle évaluation (E12 reste officiel) | 282 fichiers comparés, 274 identiques (test final au commit de gel : 35 sur 35) ; les 8 autres ont des écarts d'arrondi machine (≤ 8,6 × 10⁻⁸) ou de durée, ou n'ont pas été régénérés (1, vérifié à l'identique à part) ; aucun chiffre du rapport touché (phase 6.1) | `experiments/E13_reproduction/` |
 | E0 | 0 | Référence recalculée sur le Mac de l'étude (données figées, Python 3.12, versions de `requirements-lock.txt`) : base de comparaison de toutes les variantes | — | recalcul de la référence, pas une nouvelle variante | identique au commit sauf la forêt pour CAD et CHF (étape 0) | `experiments/E0_reference_mac/`, script `Code/experiments/e0_reference_mac.py` |
 
 ---

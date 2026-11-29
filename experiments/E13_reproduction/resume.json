@@ -1,0 +1,43 @@
+{
+ "commit_tete": "757e37f74e7c9f0b57284e6b27af968159f659ed",
+ "commit_gel": "63c6d8265b84ed1fe0ac516481868246afb1b306",
+ "gel_reutilise": "/private/tmp/claude-501/-Users-anis-Desktop-MATH60629-Projet-main/768ff456-f6d1-4599-bb60-394c26fe94c2/scratchpad/reproduction/gel",
+ "fichiers_compares": 282,
+ "statuts": {
+  "identique": 212,
+  "identique hors dates": 52,
+  "identique hors durées": 10,
+  "écart numérique": 4,
+  "différent (PDF)": 3,
+  "non régénéré": 1
+ },
+ "ecart_numerique_max": 44.5,
+ "durees_secondes": {
+  "E0": 451,
+  "E1.1": 2,
+  "E1.2": 19,
+  "E1.3": 1715,
+  "E1.4": 2,
+  "E1.5": 2,
+  "E1.6": 22,
+  "E2": 3,
+  "E3": 20,
+  "E5": 23,
+  "E4": 4,
+  "U1": 5,
+  "U2": 5,
+  "U3": 8,
+  "Figures du journal": 2,
+  "E7": 2,
+  "E8": 1,
+  "E9": 10884,
+  "E10": 3531,
+  "E11": 2598,
+  "E12 vérification": 32,
+  "E12 choix à sec": 5601,
+  "Rapport : chiffres et tableaux": 2,
+  "Rapport : figures": 3,
+  "Rapport : vérification des chiffres": 1
+ },
+ "secondes": 24941
+}
