@@ -1713,6 +1713,52 @@ Règle fixée avant le lancement : « identique » veut dire identique à l'octe
 des seules durées d'exécution (JSON) et dates de création (PDF). Tout autre écart est rapporté avec
 son ampleur. Les tests de la comparaison sont dans `tests/test_run_all.py`.
 
+*Premier passage (28–29 nov. 2026, commit 151db76) : arrêté à E7.* Il a fait ce pour quoi le clone
+propre existe : révéler des dépendances que le dépôt de travail cachait, parce que les anciens
+fichiers y étaient encore présents.
+- **Le test final au commit de gel est reproduit à l'identique :** 35 fichiers sur 35 (29 identiques
+  à l'octet, 4 PDF hors dates, 2 JSON hors durées), en 3 h 09. Ce résultat ne dépend pas de l'ordre
+  des étapes du clone courant : il ne lit que la référence E0, qui passe en premier.
+- **Erreur 1, bloquante :** E7 copie `docs/figures/fig01_decoupage_walk_forward.pdf`, que l'étape
+  « Figures du journal » ne produisait qu'après E7. Correction : les figures du journal passent avant E7.
+- **Erreur 2, silencieuse :** E4 n'ajoutait les 2 essais du LSTM à sa liste pour le DSR que si
+  `E5_lstm/resume.csv` existait, et E5 passait après E4. Dans le clone propre, E4 a donc compté 27
+  essais au lieu de 29, sans rien signaler ; l'écart aurait été vu à la comparaison, mais aurait aussi
+  changé le registre en aval. Dans le dépôt, E4 avait bien été relancé après E5 (commit 205225d,
+  N = 29) : les résultats officiels ne sont pas touchés. Corrections : E5 passe avant E4, et E4
+  s'arrête avec une erreur si le fichier manque (décision d'Anis). Comme le fichier existe, les
+  sorties de E4 ne changent pas ; la reproduction le vérifie.
+- **Recherche des autres cas :** les autres lectures conditionnelles (`.exists()`) des scripts sont des
+  caches de calcul, absents du clone propre et donc recalculés. Un test vérifie désormais l'ordre des
+  deux paires d'étapes.
+- **Second passage (décision d'Anis) :** clone courant seulement (`--sans-test`), avec la nouvelle
+  option `--gel-existant`, qui reprend la comparaison du clone de gel du premier passage après avoir
+  vérifié son commit et l'absence de modification. On évite ainsi de refaire 3 h de calcul déjà
+  reproduites ; le journal du premier passage est gardé (`experiments/logs/e13_reproduction_passage1.log`).
+
+*6.2 Documenter.* Anis a demandé le 29 novembre 2026 que le rapport soit rédigé dans le dépôt
+(dossier `rapport/`, LaTeX, compilé localement avec tectonic) ; Overleaf n'est pas modifié.
+- **Chiffres :** `Code/experiments/chiffres_rapport.py` écrit `rapport/chiffres.tex` (une macro LaTeX
+  par chiffre cité) et les tableaux `rapport/tables/*.tex`, à partir des CSV de E8 à E12.
+  `Code/experiments/verifier_chiffres.py` vérifie que ces fichiers sont à jour et que le texte ne tape
+  aucun nombre décimal à la main, hors constantes de conception pré-enregistrées (τ, seuils, 0,95…).
+- **Figures :** `Code/experiments/figures_rapport.py` produit les figures 3 à 8 du texte et la figure
+  d'équité du réglage, et rassemble les figures d'annexe produites par les expériences. Les figures 1
+  et 2 (protocole et chaîne) sont dessinées en TikZ dans `rapport/main.tex`.
+- **Ces trois scripts sont ajoutés à la fin de `run_all.py`**, et leurs sorties sont comparées comme
+  les autres résultats.
+- **Littérature :** les 13 références du guide sont vérifiées (29 nov. 2026) : 9 sur Crossref (Cao
+  et al., 2007 ; Cho et al., 2014 ; Gneiting et Raftery, 2007 ; Benjamini et Hochberg, 1995 ; Hanley
+  et McNeil, 1982 ; Lo, 2002 ; Simonsohn et al., 2020 ; Klein et Roodman, 2005 ; MacCoun et Perlmutter,
+  2015), 4 en ligne (Loshchilov et Hutter, 2019, ICLR ; Guo et al., 2017, PMLR 70 ; Lakshminarayanan et
+  al., 2017 ; Bouthillier et al., 2021). Les DOI de toutes les références du rapport qui en ont un ont
+  été vérifiés sur Crossref ; la bibliographie est au format APA (`apacite`), avec les sources de
+  données et les logiciels.
+- **Tableau de positionnement** (tableau 1 du rapport) : Amat et al. (2018), Filippou et al. (2020),
+  Gu et al. (2020), Poh et al. (2021), Fischer et Krauss (2018), Joubert (2022). La colonne « essais
+  multiples » reflète notre lecture de ces articles et est formulée comme telle.
+- **Liste de contrôle de Pineau et al. (2021)** : annexe C du rapport.
+
 ---
 
 ## 8. Registre des expériences

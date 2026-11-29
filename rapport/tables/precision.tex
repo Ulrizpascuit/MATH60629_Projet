@@ -1,0 +1,23 @@
+\begin{tabular}{lcccccc}
+\toprule
+Modèle & $R^2_{OS}$ (\%) & IC à 95\,\% & Test & $p$ & IC de rang & $t$ NW \\
+\midrule
+Naïf (rendement passé) & \ensuremath{-}95{,}43 & [\ensuremath{-}118{,}33\,; \ensuremath{-}73{,}68] & DM & 1{,}000 & 0{,}050 & 1{,}55 \\
+MCO & \ensuremath{-}5{,}47 & [\ensuremath{-}9{,}18\,; \ensuremath{-}2{,}32] & CW & 0{,}065 & 0{,}028 & 0{,}91 \\
+Pas-à-pas & \ensuremath{-}1{,}08 & [\ensuremath{-}3{,}28\,; 0{,}95] & CW & 0{,}002 & 0{,}068 & 2{,}06 \\
+ACP & 0{,}38 & [\ensuremath{-}2{,}28\,; 2{,}88] & CW & 0{,}010 & 0{,}031 & 1{,}10 \\
+Lasso & \ensuremath{-}0{,}49 & [\ensuremath{-}2{,}31\,; 1{,}32] & CW & 0{,}043 & 0{,}037 & 1{,}16 \\
+Ridge & 0{,}33 & [\ensuremath{-}1{,}60\,; 2{,}07] & CW & 0{,}008 & 0{,}016 & 0{,}51 \\
+Elastic net & \ensuremath{-}0{,}28 & [\ensuremath{-}2{,}16\,; 1{,}51] & CW & 0{,}026 & 0{,}038 & 1{,}23 \\
+Forêt d'origine & \ensuremath{-}4{,}37 & [\ensuremath{-}8{,}45\,; \ensuremath{-}0{,}71] & DM & 0{,}981 & 0{,}005 & 0{,}15 \\
+Forêt réglée (10 graines) & 0{,}30 & [\ensuremath{-}1{,}77\,; 2{,}34] & DM & 0{,}393 & 0{,}000 & \ensuremath{-}0{,}01 \\
+MIXT & \ensuremath{-}1{,}33 & [\ensuremath{-}3{,}93\,; 1{,}21] & CW & 0{,}013 & 0{,}044 & 1{,}40 \\
+Moyenne des 7 & 0{,}12 & [\ensuremath{-}1{,}87\,; 2{,}05] & DM & 0{,}452 & 0{,}051 & 1{,}57 \\
+Ridge panel (RidgeCV) & 0{,}76 & [\ensuremath{-}1{,}43\,; 2{,}93] & CW & 0{,}019 & 0{,}063 & 1{,}85 \\
+Ridge panel (temporelle) & 1{,}10 & [\ensuremath{-}0{,}32\,; 2{,}55] & CW & 0{,}014 & 0{,}060 & 1{,}83 \\
+MLP, MSE & 0{,}85 & [\ensuremath{-}0{,}87\,; 2{,}40] & DM & 0{,}199 & 0{,}072 & 2{,}05 \\
+MLP, classement & -- & -- & -- & -- & 0{,}090 & 2{,}47 \\
+GRU, MSE & 0{,}05 & [\ensuremath{-}1{,}47\,; 1{,}32] & DM & 0{,}470 & 0{,}063 & 1{,}83 \\
+GRU, classement & -- & -- & -- & -- & 0{,}053 & 1{,}75 \\
+\bottomrule
+\end{tabular}

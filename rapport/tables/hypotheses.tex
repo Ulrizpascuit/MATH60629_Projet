@@ -1,0 +1,22 @@
+\begin{tabular}{llccc}
+\toprule
+Hypothèse & Effet [IC à 95\,\%] & $p$ & $p$ Holm & Soutenue \\
+\midrule
+H1 -- MIXT & $R^2_{OS}$ = \ensuremath{-}1{,}33\,\% [\ensuremath{-}3{,}93\,; 1{,}21] & 0{,}013 & 0{,}053 & non \\
+H1 -- Moyenne des 7 modèles & $R^2_{OS}$ = 0{,}12\,\% [\ensuremath{-}1{,}87\,; 2{,}05] & 0{,}452 & 0{,}786 & non \\
+H1 -- Forêt réglée & $R^2_{OS}$ = 0{,}30\,\% [\ensuremath{-}1{,}77\,; 2{,}34] & 0{,}393 & 0{,}786 & non \\
+H1 -- Réseau MLP-MSE & $R^2_{OS}$ = 0{,}85\,\% [\ensuremath{-}0{,}87\,; 2{,}40] & 0{,}199 & 0{,}596 & non \\
+H1 (IC, secondaire) -- MIXT & IC moyen = 0{,}044 & 0{,}080 & 0{,}175 & non \\
+H1 (IC, secondaire) -- Moyenne des 7 modèles & IC moyen = 0{,}051 & 0{,}058 & 0{,}175 & non \\
+H1 (IC, secondaire) -- Forêt réglée & IC moyen = 0{,}000 & 0{,}504 & 0{,}504 & non \\
+H1 (IC, secondaire) -- Réseau MLP-MSE & IC moyen = 0{,}072 & 0{,}020 & 0{,}081 & non \\
+\midrule
+H2 -- HAR contre GARCH & QLIKE 0{,}401 contre 0{,}415 & 0{,}222 & -- & non \\
+H3 -- méta-classifieur, achat & AUC = 0{,}531 & 0{,}134 & 0{,}134 & non \\
+H3 -- méta-classifieur, vente & AUC = 0{,}550 & 0{,}067 & 0{,}134 & non \\
+H4 -- MLP, classement $-$ MSE & $\Delta$IC = +0{,}015 (5/10 graines) & 0{,}592 & 1{,}000 & non \\
+H4 -- GRU, classement $-$ MSE & $\Delta$IC = \ensuremath{-}0{,}019 (2/10 graines) & 0{,}566 & 1{,}000 & non \\
+\midrule
+S3 -- MIXT + GARCH + méta & Sharpe 0{,}88 [0{,}09\,; 1{,}83], DSR 0{,}19 & placebo 0{,}113 & -- & non \\
+\bottomrule
+\end{tabular}

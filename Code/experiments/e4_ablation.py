@@ -13,7 +13,7 @@ Mesures : Sharpe annualisé et IC à 95 % (bootstrap par blocs de 8 semaines, 2 
 rang parmi 1 000 stratégies au hasard, Deflated Sharpe Ratio (N = tous les essais du
 projet), rendements par année.
 
-Usage : .venv/bin/python Code/experiments/e4_ablation.py   (après E1.4, E2 et E3)
+Usage : .venv/bin/python Code/experiments/e4_ablation.py   (après E1.4, E2, E3 et E5)
 Sorties : experiments/E4_ablation/"""
 import json
 
@@ -126,10 +126,12 @@ def trial_sharpes(new_weekly_sharpes):
                for s, g, t in zip(sig.Source, sig.Signal, sig.Ecart_haut_bas_t)]
     trials += [(f"E4 : {k}", v) for k, v in new_weekly_sharpes.items()]
     # Étape 5 : stratégies A1 du LSTM et de la Ridge réestimée toutes les 52 semaines
+    # Obligatoire (phase 6.1) : sans ce fichier, la liste perdrait les essais du LSTM sans rien signaler.
     lstm = EXP / "E5_lstm" / "resume.csv"
-    if lstm.exists():
-        r5 = pd.read_csv(lstm)
-        trials += [(f"E5 : A1 {m}", s / np.sqrt(52)) for m, s in zip(r5.Model, r5.Sharpe_A1_test)]
+    if not lstm.exists():
+        raise FileNotFoundError(f"{lstm} manque : lancer e5_lstm.py avant e4_ablation.py.")
+    r5 = pd.read_csv(lstm)
+    trials += [(f"E5 : A1 {m}", s / np.sqrt(52)) for m, s in zip(r5.Model, r5.Sharpe_A1_test)]
     return pd.DataFrame(trials, columns=["Essai", "Sharpe_hebdo"])
 
 

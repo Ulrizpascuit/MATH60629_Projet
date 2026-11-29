@@ -5,7 +5,8 @@ Deux clones (DF-32) :
   * « tete » : le commit courant. On y efface d'abord tous les fichiers de résultats suivis par git,
     pour qu'aucun ne puisse être « identique » faute d'avoir été réécrit. On y relance ensuite, dans
     l'ordre, E0 à E11, les trois scripts d'analyse d'Ulrich (à partir de ses fichiers en cache), les
-    figures du journal, et les deux contrôles du script final (--verification, --choix-a-sec).
+    figures du journal, les deux contrôles du script final (--verification, --choix-a-sec), puis les
+    chiffres, tableaux et figures du rapport, et la vérification de ses chiffres.
   * « gel » : le commit de gel 63c6d82, où E12_test_final n'existe pas encore. On y relance le script
     final tel qu'il a été gelé, avec ses garde-fous intacts. Il lit la référence E0 régénérée dans le
     clone « tete » (fichier .pkl, non suivi par git, qui ne modifie donc aucun fichier suivi).
@@ -18,7 +19,12 @@ près, ou après retrait des seules durées d'exécution (JSON) et dates de cré
 
 Le script n'affiche aucun résultat : seulement les étapes, leurs durées et les statuts de comparaison.
 
-Usage : .venv/bin/python run_all.py --dossier <dossier qui n'existe pas encore> [--sans-test]
+Option --gel-existant <dossier d'un passage précédent> : ne relance pas le script final et compare à la
+place les sorties du clone « gel » de ce passage (même commit de gel, vérifié : commit et absence de
+modification). Sert à ne pas refaire 3 h de calcul déjà reproduites quand une étape du clone « tete »
+doit être relancée (phase 6.1, premier passage arrêté à E7).
+
+Usage : .venv/bin/python run_all.py --dossier <dossier qui n'existe pas encore> [--sans-test | --gel-existant <dossier>]
 Sorties : experiments/E13_reproduction/ (comparaison.csv, resume.json) ; journaux dans <dossier>/logs/."""
 import json
 import os
@@ -49,19 +55,24 @@ ETAPES = [
     ("E1.6", [f"{EXP}/e1_6_importance.py"]),
     ("E2", [f"{EXP}/e2_volatilite.py"]),
     ("E3", [f"{EXP}/e3_meta.py"]),
-    ("E4", [f"{EXP}/e4_ablation.py"]),
+    # Avant E4, qui ajoute les essais du LSTM (E5_lstm/resume.csv) à sa liste pour le DSR.
     ("E5", [f"{EXP}/e5_lstm.py"]),
+    ("E4", [f"{EXP}/e4_ablation.py"]),
     ("U1", ["Code/nn_analysis.py"]),
     ("U2", ["Code/nn_cls_analysis.py"]),
     ("U3", ["Code/nn_cond_analysis.py"]),
+    # Avant E7, qui copie fig01 du journal dans le paquet de l'équipe.
+    ("Figures du journal", ["docs/figures/make_journal_figures.py"]),
     ("E7", [f"{EXP}/e7_paquet_equipe.py"]),
     ("E8", [f"{EXP}/e8_registre.py"]),
-    ("Figures du journal", ["docs/figures/make_journal_figures.py"]),
     ("E9", [f"{EXP}/e9_controles.py", "emd", "controles", "synthese"]),
     ("E10", [f"{EXP}/e10_repetition.py", "verification", "repetition"]),
     ("E11", [f"{EXP}/e11_robustesse.py"]),
     ("E12 vérification", [f"{EXP}/final_test.py", "--verification"]),
     ("E12 choix à sec", [f"{EXP}/final_test.py", "--choix-a-sec"]),
+    ("Rapport : chiffres et tableaux", [f"{EXP}/chiffres_rapport.py"]),
+    ("Rapport : figures", [f"{EXP}/figures_rapport.py"]),
+    ("Rapport : vérification des chiffres", [f"{EXP}/verifier_chiffres.py"]),
 ]
 ETAPE_FINALE = ("E12 test final (commit de gel)", [f"{EXP}/final_test.py"])
 
@@ -83,6 +94,8 @@ def fichiers_resultats(depot):
         elif f.startswith(("outputs/nn/", "docs/paquet_equipe/")):
             garder.append(f)
         elif f.startswith("docs/figures/") and not f.endswith(".py"):
+            garder.append(f)
+        elif f == "rapport/chiffres.tex" or f.startswith(("rapport/tables/", "rapport/figures/")):
             garder.append(f)
     return garder
 
@@ -190,9 +203,25 @@ def comparer(original, regenere):
 
 
 ## ---- programme ----
-def main(dossier, avec_test):
+def gel_reutilisable(precedent):
+    """Clone « gel » d'un passage précédent : vérifie qu'il est au commit de gel, sans modification, et
+    que le script final y a écrit ses sorties."""
+    gel = precedent / "gel"
+    if git("rev-parse", "HEAD", cwd=gel).strip() != GEL:
+        raise RuntimeError(f"{gel} n'est pas au commit de gel.")
+    if git("status", "--porcelain", "--untracked-files=no", cwd=gel).strip():
+        raise RuntimeError(f"{gel} a des fichiers suivis modifiés.")
+    if not (gel / "experiments" / "E12_test_final" / "resume.json").exists():
+        raise RuntimeError(f"{gel} ne contient pas les sorties du script final.")
+    return gel
+
+
+def main(dossier, avec_test, gel_existant=None):
+    if avec_test and gel_existant:
+        raise RuntimeError("--gel-existant remplace le script final : l'utiliser avec --sans-test.")
     if git("status", "--porcelain", "--untracked-files=no", cwd=ROOT).strip():
         raise RuntimeError("Des fichiers suivis sont modifiés : commiter avant de reproduire.")
+    gel_ancien = gel_reutilisable(gel_existant) if gel_existant else None
     if dossier.exists():
         raise RuntimeError(f"{dossier} existe déjà : il faut un dossier neuf.")
     t0 = time.time()
@@ -224,17 +253,19 @@ def main(dossier, avec_test):
     for f in a_comparer:
         statut, e = comparer(ROOT / f, tete / f)
         lignes.append({"fichier": f, "clone": "tete", "statut": statut, "ecart_max": e})
-    if avec_test:
+    gel_compare = gel if avec_test else gel_ancien
+    if gel_compare is not None:
         final = ROOT / "experiments" / "E12_test_final"
         for p in sorted(final.rglob("*")):
             if p.is_file():
                 f = p.relative_to(ROOT)
-                statut, e = comparer(p, gel / f)
+                statut, e = comparer(p, gel_compare / f)
                 lignes.append({"fichier": str(f), "clone": "gel", "statut": statut, "ecart_max": e})
     comp = pd.DataFrame(lignes)
     SORTIE.mkdir(parents=True, exist_ok=True)
     comp.to_csv(SORTIE / "comparaison.csv", index=False)
-    resume = {"commit_tete": commit_tete, "commit_gel": GEL if avec_test else None,
+    resume = {"commit_tete": commit_tete, "commit_gel": GEL if gel_compare is not None else None,
+              "gel_reutilise": str(gel_ancien) if gel_ancien is not None else None,
               "fichiers_compares": len(comp), "statuts": comp.statut.value_counts().to_dict(),
               "ecart_numerique_max": float(comp.ecart_max.max(skipna=True)) if comp.ecart_max.notna().any()
               else None,
@@ -251,4 +282,7 @@ def main(dossier, avec_test):
 if __name__ == "__main__":
     if "--dossier" not in sys.argv:
         sys.exit(__doc__)
-    main(Path(sys.argv[sys.argv.index("--dossier") + 1]).resolve(), avec_test="--sans-test" not in sys.argv)
+    precedent = (Path(sys.argv[sys.argv.index("--gel-existant") + 1]).resolve()
+                 if "--gel-existant" in sys.argv else None)
+    main(Path(sys.argv[sys.argv.index("--dossier") + 1]).resolve(), avec_test="--sans-test" not in sys.argv,
+         gel_existant=precedent)

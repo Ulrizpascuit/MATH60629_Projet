@@ -1,0 +1,477 @@
+\documentclass[11pt]{article}
+
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}   % XeLaTeX (tectonic) : Latin Modern en Unicode
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[french]{babel}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,decorations.pathreplacing}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[natbibapa]{apacite}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}\setlength{\floatsep}{8pt plus 2pt minus 2pt}\setlength{\intextsep}{8pt plus 2pt minus 2pt}\captionsetup{skip=4pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\graphicspath{{figures/}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\floatname{algorithm}{Algorithme}
+\renewcommand{\algorithmicrequire}{\textbf{Entrées :}}
+\algrenewcommand\algorithmicfor{\textbf{pour}}\algrenewcommand\algorithmicdo{\textbf{faire}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+% Références au format APA, en français
+\AtBeginDocument{%
+  \renewcommand{\BBAA}{et}\renewcommand{\BBAB}{et}\renewcommand{\BAnd}{et}%
+  \renewcommand{\BIn}{Dans}\renewcommand{\BED}{dir.}\renewcommand{\BEDS}{dir.}%
+  \renewcommand{\BRetrievedFrom}{Repéré à\ }\renewcommand{\BAvailFrom}{Disponible à\ }%
+  \renewcommand{\BTR}{Document de travail}\renewcommand{\doiprefix}{}%
+  \renewenvironment{APACrefDOI}{\doiprefix\ignorespaces}{}\renewcommand{\BNUM}{n\textsuperscript{o}}%
+  \renewcommand{\Bby}{par}}
+
+% Chiffres générés à partir des CSV (Code/experiments/chiffres_rapport.py)
+\input{chiffres.tex}
+
+% Étiquettes du statut de chaque résultat (section 3)
+\newcommand{\etiq}[1]{\textsc{\small[#1]}}
+\newcommand{\aveugle}{\etiq{aveugle}}
+\newcommand{\deverr}{\etiq{déverrouillé}}
+\newcommand{\dejavu}{\etiq{test déjà vu}}
+\newcommand{\ROS}{R^2_{OS}}
+
+\title{\textbf{Prévoir, normaliser par la volatilité, puis filtrer :\\
+une étude d'ablation pré-enregistrée d'un signal\\
+d'apprentissage automatique sur cinq devises}}
+\author{Ulrich Baron-Fournier, Anis Berrahma Abbes et Rami Houheche\\[2pt]
+\small MATH60629 -- Apprentissage automatique I, HEC Montréal}
+\date{15 décembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Chaque jeudi, une stratégie achète la devise dont le rendement prévu de la semaine suivante est le plus élevé et vend celle dont il est le plus bas, parmi cinq devises contre le dollar américain. Le signal combine trois blocs d'apprentissage automatique : (1)~une prévision du rendement par des modèles linéaires pénalisés, une forêt aléatoire, une combinaison de modèles ou un réseau de neurones ; (2)~une prévision de la volatilité (GARCH ou HAR) ; (3)~un méta-classifieur qui décide, jambe par jambe, s'il faut prendre la position. Nous évaluons chaque bloc comme un problème d'apprentissage, avec ses propres métriques, puis par une ablation factorielle de la stratégie. Le test (260 semaines, 2021--2026) avait déjà été vu dans un projet précédent. Nous avons donc pré-enregistré quatre hypothèses et leurs critères, verrouillé le test dans le code, fait tous les choix sur la validation, puis lancé l'évaluation finale une seule fois à partir d'un commit gelé. Aucune hypothèse n'est soutenue après correction de Holm. Parmi les quatre familles de prévision, le réseau MLP a le meilleur $\ROS$, \RdeuxOSReseau\,\% (intervalle \RdeuxOSReseauIC). La stratégie finale retrouve le ratio de Sharpe de l'ancien projet (\SharpeSTrois), mais son Deflated Sharpe, qui tient compte des 121 stratégies essayées, n'est que de \DSRSTrois. Des contrôles sur signal planté montrent que ces non-rejets ne prouvent pas l'absence de signal : la puissance des tests de précision est faible. Enfin, décaler d'une semaine les variables de taux d'intérêt fait chuter le Sharpe à \SharpeSTroisTaux, ce qui signale un risque de fuite d'information.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Prévoir le rendement d'une devise est l'un des problèmes de prévision les plus difficiles de la finance : depuis \citet{meese1983}, la marche aléatoire reste une référence très difficile à battre \citep{rossi2013}. Ce rapport signal/bruit très faible en fait un terrain d'essai exigeant pour l'apprentissage automatique. Avec quelques centaines d'observations bruitées, un modèle flexible apprend surtout du bruit, et un protocole d'évaluation peu rigoureux trouve facilement un « signal » qui n'existe pas.
+
+Un projet précédent, fait dans un autre cours, proposait une stratégie hebdomadaire sur cinq devises (EUR, GBP, CAD, CHF et JPY contre l'USD). Elle obtenait un ratio de Sharpe de \SharpeSTrois{} sur cinq ans de test. Nous la reprenons ici comme une chaîne de trois problèmes d'apprentissage, et nous posons la question validée avec le professeur :
+
+\begin{quote}\itshape
+Des modèles d'apprentissage automatique, combinés à une prévision de volatilité et à un filtre de classification, peuvent-ils produire un signal ajusté au risque assez fiable pour bâtir une stratégie long/short hebdomadaire rentable sur cinq grandes devises ?
+\end{quote}
+
+\paragraph{Hypothèses.} La question se décompose en quatre hypothèses, une par bloc et une sur l'objectif d'apprentissage des réseaux, plus un critère pour la stratégie complète :
+\begin{enumerate}[label=\textbf{H\arabic*.}]
+  \item Les modèles prévoient le rendement de la semaine suivante mieux que la marche aléatoire (quatre familles : MIXT, moyenne de 7 modèles, forêt réglée, réseau principal).
+  \item Le modèle HAR prévoit la volatilité mieux que le GARCH(1,1).
+  \item Le méta-classifieur distingue les jambes gagnantes des perdantes (AUC $> 0{,}5$).
+  \item À architecture égale, une perte de classement et l'erreur quadratique donnent des corrélations de rang différentes.
+\end{enumerate}
+La stratégie finale doit atteindre un Deflated Sharpe d'au moins 0{,}95 et battre un placebo ($p<0{,}05$).
+
+\paragraph{Nouveauté et contributions.} Les méthodes sont connues ; la nouveauté tient à leur combinaison sur un ensemble de données construit pour l'étude, et surtout à la façon de l'évaluer. (i)~Chaque bloc est jugé comme un problème d'apprentissage, puis son apport est isolé par une ablation factorielle $2^3$ plutôt que par la seule performance de la chaîne complète. (ii)~Le filtre « circulaire » du projet initial, dont les variables viennent du signal lui-même, est comparé sur les mêmes jambes à un filtre non circulaire qui décide à partir des variables d'entrée. (iii)~Comme le test avait déjà été vu, nous appliquons une \emph{analyse en aveugle} \citep{klein2005,maccoun2015} : pré-enregistrement, test verrouillé dans le code, une seule exécution finale, et un Deflated Sharpe \citep{bailey2014} qui compte toutes les stratégies essayées par l'équipe. (iv)~Des contrôles sur signal planté mesurent ce que le protocole est capable de détecter.
+
+\paragraph{Statut de chaque résultat.} Chaque résultat porte une étiquette. \aveugle{} : calculé sans jamais lire le test (contrôles, choix sur la validation). \deverr{} : produit par l'exécution finale unique, pour une analyse jamais calculée sur le test auparavant. \dejavu{} : la réponse sur le test était déjà connue de l'équipe ; c'est le cas des quatre hypothèses, pré-enregistrées \emph{après coup}. C'est aussi pourquoi H4 est bilatérale : l'écrire dans le sens déjà observé aurait été formuler l'hypothèse après avoir vu la réponse.
+
+%=====================================================================
+\section{Travaux reliés}
+%=====================================================================
+
+\paragraph{Prévisibilité du change et apprentissage automatique.} \citet{meese1983} montrent qu'aucun modèle structurel ne bat la marche aléatoire hors échantillon, et \citet{rossi2013} conclut que la prévisibilité dépend du prédicteur, de l'horizon et de la période. Des méthodes simples et régularisées font mieux : une ridge séquentielle sur des fondamentaux bat la marche aléatoire à un mois \citep{amat2018}, et l'elastic net et des réseaux améliorent la prévision mensuelle \citep{filippou2020}. Sur les actions, \citet{gu2020} comparent de nombreux modèles dans un même protocole et trouvent que des réseaux peu profonds, régularisés et moyennés sur plusieurs initialisations font le mieux. Les écarts de taux et le momentum sont des signaux documentés \citep{lustig2011,menkhoff2012}. \emph{Pour notre étude :} à l'horizon hebdomadaire, des $\ROS$ proches de zéro sont attendus ; la question est de savoir si un signal faible reste exploitable une fois combiné à la volatilité et à un filtre.
+
+\paragraph{Objectif d'apprentissage et décision.} La stratégie n'utilise que l'\emph{ordre} des devises, pas l'amplitude des prévisions. Les pertes d'apprentissage du classement, par paires \citep{burges2005} puis par listes \citep{cao2007}, optimisent directement cet ordre ; \citet{poh2020,poh2021} les appliquent à des stratégies transversales, y compris sur le change. Les réseaux récurrents \citep{hochreiter1997,cho2014} ont donné de bons résultats sur les actions \citep{fischer2018}, mais leur variance d'une graine à l'autre doit être mesurée \citep{bouthillier2021}, et on la réduit en moyennant des ensembles \citep{lakshminarayanan2017}. \emph{Pour notre étude :} nous comparons l'erreur quadratique et une perte de classement à architecture égale (H4), avec 10 graines.
+
+\paragraph{Volatilité.} Le GARCH(1,1) \citep{bollerslev1986} est très difficile à battre sur le change \citep{hansen2005}, et le HAR \citep{corsi2009} exploite la persistance de la volatilité réalisée. La perte QLIKE est robuste au bruit de la mesure de volatilité \citep{patton2011}. Diviser une position par la volatilité prévue peut améliorer le Sharpe \citep{moreira2017}. \emph{Pour notre étude :} GARCH contre HAR, jugés par QLIKE (H2), puis ablation de la division par la volatilité.
+
+\paragraph{Filtrer par classification.} Le méta-labeling \citep{lopezdeprado2018,joubert2022} ajoute au modèle primaire un classifieur binaire qui décide s'il faut agir. C'est une forme de classification avec option de rejet \citep{chow1970,geifman2017}, déjà appliquée au trading \citep{chalkidis2021}. Un tel filtre se juge par l'AUC, par un test de permutation \citep{ojala2010} et par la calibration de ses probabilités \citep{niculescu2005,guo2017}. \emph{Pour notre étude :} le filtre est comparé à des placebos qui gardent autant de jambes, et à un filtre non circulaire.
+
+\paragraph{Évaluer honnêtement.} Sélectionner un modèle sur un échantillon fini surajuste la sélection elle-même \citep{cawley2010}, et toute information indisponible au moment de prévoir est une fuite \citep{kaufman2012}. Les séries temporelles demandent une évaluation qui respecte l'ordre du temps \citep{tashman2000,bergmeir2012}. Quand de nombreuses stratégies ont été essayées, le meilleur Sharpe est biaisé vers le haut ; le Deflated Sharpe corrige ce biais \citep{bailey2014}. Les tests multiples se contrôlent par Holm \citep{holm1979} ou Benjamini-Hochberg \citep{benjamini1995}, et la sensibilité aux choix arbitraires par une courbe de spécification \citep{simonsohn2020}. \emph{Pour notre étude :} tous ces outils sont fixés d'avance (section~3).
+
+\begin{table}[!htb]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}\begin{tabularx}{\textwidth}{@{}l>{\raggedright}p{2.0cm}>{\raggedright}p{2.5cm}>{\raggedright}p{1.9cm}>{\raggedright}X>{\raggedright\arraybackslash}p{2.0cm}@{}}
+\toprule
+Étude & Données & Modèles & Objectif & Évaluation & Essais multiples \\
+\midrule
+\citet{amat2018} & change, mensuel & ridge séquentielle, fondamentaux & erreur quadratique & hors échantillon contre la marche aléatoire & non corrigés \\
+\citet{filippou2020} & change, mensuel & elastic net, réseaux & erreur quadratique & $\ROS$, portefeuille & non corrigés \\
+\citet{gu2020} & actions, mensuel & 8 familles, dont réseaux & erreur quadratique & $\ROS$, Diebold-Mariano par paires & non corrigés \\
+\citet{poh2021} & change, 31 devises & apprendre à classer, attention & classement (listes) & Sharpe hors échantillon & non corrigés \\
+\citet{fischer2018} & actions, quotidien & LSTM, forêt & classification & précision, rendement & non corrigés \\
+\citet{joubert2022} & données simulées & méta-labeling & classification & précision, Sharpe & -- \\
+\midrule
+\textbf{Notre étude} & change, hebdomadaire & linéaires, forêt, MLP, GRU, GARCH, HAR, logistique & MSE, classement, classification & par bloc, ablation $2^3$, placebos, robustesse, test unique & Holm, BH, Deflated Sharpe ($N=121$) \\
+\bottomrule
+\end{tabularx}
+\caption{Positionnement par rapport aux travaux les plus proches (« non corrigés » : à notre lecture, aucune correction pour le nombre de modèles ou de stratégies essayés n'est appliquée au résultat principal).}
+\label{tab:position}
+\end{table}
+
+%=====================================================================
+\section{Données, protocole et protection du test}
+%=====================================================================
+
+\paragraph{Données.} Pour la devise $i\in\{1,\dots,5\}$ et le jeudi $t$, la cible est le log-rendement de la semaine suivante $r_{i,t+1}=\log P_{i,t+1}-\log P_{i,t}$. L'échantillon compte 1\,143 semaines (16 septembre 2004 au 27 août 2026). Les modèles par devise utilisent 15 variables $\bm x_{i,t}$ connues au jeudi $t$ : écarts de taux à 2 et 10 ans avec les États-Unis et leurs variations, variations des taux américains, rendements de l'or, du S\&P\,500 et du pétrole, rendement retardé, écarts-types sur 4 et 12 semaines, RSI, MACD et \%B de Bollinger. Les séries quotidiennes viennent de Yahoo Finance pour les prix \citep{yahoo}, de FRED pour les taux américains et le taux de financement \citep{fred}, de la BCE, de la Banque d'Angleterre et de Statistique Canada pour les courbes de taux \citep{bce,boe,statcan}, et de Bloomberg pour les taux suisses et japonais \citep{bloomberg}. Les réseaux utilisent un panel de 33 variables, qui ajoute du momentum, de la volatilité réalisée, des variations de taux sur 4 semaines et des écarts entre chaque devise et la moyenne des cinq.
+
+\paragraph{Découpage et fenêtre croissante.} Les 529 premières semaines servent à l'entraînement initial, les 354 suivantes (novembre 2014 à septembre 2021) à la \emph{validation} et les 260 dernières (septembre 2021 à août 2026) au \emph{test}. Tous les modèles sont réestimés en fenêtre croissante : la prévision de la semaine $t+1$ n'utilise que des semaines antérieures. Les modèles linéaires, la forêt, le GARCH, le HAR et le méta-classifieur sont réestimés chaque semaine, les réseaux toutes les 13 semaines. Tous les choix (hyperparamètres, modèle par devise, réseau principal, seuil du filtre non circulaire) se font sur la validation.
+
+\paragraph{Protéger un test déjà vu.} Le test avait été vu dans le projet initial et dans des études préliminaires. Pour qu'aucune nouvelle décision n'en dépende, nous avons suivi le principe de l'analyse en aveugle (figure~\ref{fig:protocole}).
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Registres.} Un registre recense les 113 stratégies déjà évaluées sur le test par l'équipe, et un registre des décisions justifie chaque nouveau choix par la littérature ou la validation, jamais par le test.
+  \item \textbf{Test verrouillé.} Toutes les nouvelles expériences lisent les données par un module qui coupe les données au 2 septembre 2021 et retire toute prévision de test des fichiers en cache. Seul le script final, lancé avec une variable d'environnement précise, peut le déverrouiller. 22 tests automatiques vérifient ce verrou ; nous les avons d'abord fait échouer en cassant volontairement la protection.
+  \item \textbf{Audit des fuites.} Une fiche par variable donne sa source et son heure de publication, et 19 tests de « perturbation du futur » vérifient que rien de ce qui suit $t$ ne change la prévision faite en $t$. Les 11 variables dérivées des taux d'intérêt sont douteuses : leur valeur du jeudi est souvent publiée le lendemain. Leur effet est mesuré en les décalant d'une semaine (section~5.7).
+  \item \textbf{Pré-enregistrement.} Les hypothèses, les statistiques, les critères, la liste fermée des analyses de robustesse et la liste des sorties du script final ont été commités avant tout calcul ; sept amendements datés, tous antérieurs au test, en précisent la mise en œuvre.
+  \item \textbf{Répétition générale et gel.} Le script final a d'abord été exécuté sur la validation (choix sur sa 1re moitié, évaluation sur la 2e). Les règles appliquées à toute la validation ont retrouvé exactement les choix pré-enregistrés. Le code a alors été gelé, puis lancé une seule fois sur le test. Il refuse de démarrer si un fichier suivi a été modifié, si les résultats existent déjà ou si ses choix diffèrent de ceux qui sont pré-enregistrés.
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
+  \fill[gray!18] (0,0) rectangle (5.55,0.55);
+  \fill[blue!14] (5.55,0) rectangle (9.27,0.55);
+  \fill[orange!25] (9.27,0) rectangle (12.0,0.55);
+  \node at (2.78,0.27) {entraînement initial (529 sem.)};
+  \node at (7.41,0.27) {validation (354 sem.)};
+  \node at (10.64,0.27) {test (260 sem.)};
+  \node[anchor=north] at (0,-0.02) {2004};
+  \node[anchor=north] at (5.55,-0.02) {nov. 2014};
+  \node[anchor=north] at (9.27,-0.02) {sept. 2021};
+  \node[anchor=north] at (12,-0.02) {2026};
+  \draw[decorate,decoration={brace,amplitude=4pt}] (5.55,0.65) -- node[above=4pt, align=center] {tous les choix ;\\répétition générale} (9.27,0.65);
+  \draw[decorate,decoration={brace,amplitude=4pt}] (9.27,0.65) -- node[above=4pt, align=center] {verrouillé ;\\exécution unique} (12.0,0.65);
+  \node[draw, rounded corners, fill=green!8, align=center, anchor=west] (a) at (0,-1.25) {registres\\(113 essais)};
+  \node[draw, rounded corners, fill=green!8, align=center, right=0.35cm of a] (b) {verrou du test,\\audit des fuites};
+  \node[draw, rounded corners, fill=green!8, align=center, right=0.35cm of b] (c) {pré-enregistrement\\+ 7 amendements};
+  \node[draw, rounded corners, fill=green!8, align=center, right=0.35cm of c] (d) {contrôles et\\répétition (validation)};
+  \node[draw, rounded corners, fill=orange!20, align=center, right=0.35cm of d] (e) {commit gelé :\\test lancé 1 fois};
+  \draw[-{Latex[length=2mm]}] (a) -- (b); \draw[-{Latex[length=2mm]}] (b) -- (c);
+  \draw[-{Latex[length=2mm]}] (c) -- (d); \draw[-{Latex[length=2mm]}] (d) -- (e);
+\end{tikzpicture}
+\caption{Découpage temporel (en haut) et étapes du protocole, dans l'ordre chronologique (en bas). La validation sert à tous les choix ; le test n'est lu qu'une fois, par le script final gelé.}
+\label{fig:protocole}
+\end{figure}
+
+%=====================================================================
+\section{Méthodes}
+%=====================================================================
+
+Le tableau~\ref{tab:blocs} formalise chaque bloc comme un problème d'apprentissage, et la figure~\ref{fig:pipeline} montre comment ils s'enchaînent. L'algorithme~\ref{alg:wf} résume la fenêtre croissante et le méta-labeling.
+
+\begin{table}[!htb]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright}X>{\raggedright}p{2.5cm}>{\raggedright}p{2.6cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+Bloc & Entrées et modèles & Cible & Perte & Métrique (test) \\
+\midrule
+1. Rendement & $\bm x_{i,t}$ (15 var.) : MCO, pas-à-pas, ACP, lasso, ridge, elastic net, forêt ; MIXT, moyenne. Panel (33 var.) : MLP, GRU, ridge & $r_{i,t+1}$ ; réseaux : $z_{i,t}=r_{i,t+1}/\hat\sigma^{12}_{i,t}$ & quadratique (+ pénalité) ; classement (éq.~\ref{eq:listnet}) & $\ROS$ (H1), IC de rang \\
+2. Volatilité & rendements passés (GARCH) ; variance réalisée sur 1, 4 et 12 semaines (HAR) & variance de $r_{i,t+1}$ & vraisemblance gaussienne ; MCO sur le log & QLIKE (H2) \\
+3. Filtre & 3 variables de la jambe : $|s|$, écart avec la 2e devise, dispersion des scores & jambe gagnante ($\mathbf{1}\{\text{PnL}>0\}$) & entropie croisée (logistique) & AUC (H3), fiabilité \\
+\bottomrule
+\end{tabularx}
+\caption{Les trois blocs comme problèmes d'apprentissage. Tous sont estimés en fenêtre croissante sur les semaines passées seulement.}
+\label{tab:blocs}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[node distance=0.35cm and 0.5cm, font=\scriptsize,
+  box/.style={draw, rounded corners, align=center, minimum height=0.95cm, fill=blue!6},
+  arr/.style={-{Latex[length=2mm]}}]
+  \node[box, fill=gray!12] (x) {variables\\$\bm x_{i,t}$};
+  \node[box, right=of x] (b1) {\textbf{Bloc 1}\\prévision $\hat r_{i,t+1}$\\(MIXT, moyenne,\\forêt, réseau)};
+  \node[box, below=of b1] (b2) {\textbf{Bloc 2}\\volatilité $\hat\sigma_{i,t+1}$\\(GARCH, HAR)};
+  \node[box, right=of b1, fill=orange!12] (s) {score\\$s_{i,t}=\hat r_{i,t+1}/\hat\sigma_{i,t+1}$};
+  \node[box, right=of s] (j) {jambes :\\achat $\argmax_i s_{i,t}$\\vente $\argmin_i s_{i,t}$};
+  \node[box, right=of j, fill=green!10] (b3) {\textbf{Bloc 3}\\$\hat p=\Pr(\text{gain}\mid\text{jambe})$\\garder si $\hat p\ge\tau$};
+  \node[box, below=of b3, fill=gray!12] (r) {rendement\\de la semaine};
+  \draw[arr] (x) -- (b1); \draw[arr] (x) |- (b2);
+  \draw[arr] (b1) -- (s); \draw[arr] (b2) -| (s);
+  \draw[arr] (s) -- (j); \draw[arr] (j) -- (b3); \draw[arr] (b3) -- (r);
+\end{tikzpicture}
+\caption{Chaîne de la stratégie. L'ablation retire chaque bloc : prévision naïve (rendement de la semaine passée) au lieu du bloc 1, pas de division par $\hat\sigma$ au lieu du bloc 2, toutes les jambes gardées au lieu du bloc 3.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Bloc 1 : prévoir le rendement}
+
+\paragraph{Modèles par devise.} Pour chaque devise, sept modèles sont réestimés chaque semaine : MCO, sélection pas-à-pas, régression sur composantes principales \citep{stock2002}, lasso \citep{tibshirani1996}, ridge \citep{hoerl1970}, elastic net \citep{zou2005} et forêt aléatoire \citep{breiman2001}. La pénalité $\lambda$ est choisie par validation croisée ; trois schémas ont été comparés sur la validation (plis aléatoires, blocs avec un tampon de 26 semaines, plis chronologiques avec tampon), et les plis aléatoires ont été retenus. La forêt est réglée sur une grille de 12 réglages (taille minimale des feuilles $\times$ nombre de variables par nœud), qui retient des feuilles d'au moins 25 observations et 3 variables, et elle est moyennée sur 10 graines. \textbf{MIXT} choisit pour chaque devise le modèle de meilleur $R^2$ de validation (le choix du projet initial), et la \textbf{moyenne} fait la moyenne simple des sept modèles, une combinaison souvent difficile à battre \citep{timmermann2006}.
+
+\paragraph{Réseaux partagés.} Un seul réseau $f_\theta$ produit un score $s_{i,t}=f_\theta(\bm x_{i,t},\bm e_i)$ pour chaque devise, où $\bm e_i$ encode la devise : les cinq devises partagent les poids, ce qui multiplie les données par cinq. Le MLP a deux couches cachées (32 et 16 neurones, activation SiLU, dropout) ; le GRU \citep{cho2014} lit les 4 ou 12 dernières semaines. La cible est le rendement normalisé $z_{i,t}=r_{i,t+1}/\hat\sigma^{12}_{i,t}$, où $\hat\sigma^{12}_{i,t}$ est l'écart-type des 12 derniers rendements ; la prévision de rendement est donc $\hat r_{i,t+1}=\hat z_{i,t}\,\hat\sigma^{12}_{i,t}$. Deux pertes sont comparées, sur les cinq devises $\bm s_t$ et $\bm z_t$ d'une même semaine. L'erreur quadratique $\frac15\sum_i(s_{i,t}-z_{i,t})^2$, et une perte de classement par listes, adaptée de ListNet \citep{cao2007} aux deux extrémités du classement :
+\begin{equation}
+  \mathcal L_{\text{rang}}=-\sum_{i=1}^{5}\pi(\bm z_t)_i\log\pi(\bm s_t)_i-\sum_{i=1}^{5}\pi(-\bm z_t)_i\log\pi(-\bm s_t)_i,\qquad \pi(\bm u)_i=\frac{e^{u_i}}{\sum_j e^{u_j}}.
+  \label{eq:listnet}
+\end{equation}
+Le premier terme apprend quelle devise sera la meilleure, le second laquelle sera la pire ; la perte ne dépend que de l'ordre des scores. Les réseaux sont entraînés avec AdamW \citep{loshchilov2019}, avec un arrêt précoce sur les 20\,\% de semaines les plus récentes de chaque fenêtre, et chaque prévision est la moyenne de 10 réseaux de graines différentes \citep{lakshminarayanan2017}. Les hyperparamètres de chaque famille (MLP ou GRU, MSE ou classement) sont choisis sur la validation par la corrélation de rang moyenne. Le \textbf{réseau principal} de H1 est la famille MSE de meilleur IC de validation : le MLP (\ICvalidMlpMse, contre \ICvalidMlpRang{} pour le MLP à perte de classement, un écart négligeable). Une ridge sur le même panel, dont la pénalité est choisie par validation chronologique, sert de référence linéaire.
+
+\subsection{Bloc 2 : prévoir la volatilité}
+Le GARCH(1,1) \citep{bollerslev1986} modélise la variance conditionnelle $h_{t+1}=\omega+\alpha\,\varepsilon_t^2+\beta\,h_t$ et est estimé par maximum de vraisemblance. Le HAR \citep{corsi2009} régresse le log de la variance réalisée de la semaine suivante sur ceux de la dernière semaine, des 4 et des 12 dernières semaines. Les prévisions sont comparées par la perte QLIKE \citep{patton2011}, $\text{QLIKE}=\hat\sigma^{-2}\,\text{RV}-\log(\hat\sigma^{-2}\,\text{RV})-1$, où RV est la variance réalisée de la semaine suivante. Le signal de la stratégie est le « Sharpe prévu » $s_{i,t}=\hat r_{i,t+1}/\hat\sigma_{i,t+1}$.
+
+\subsection{Bloc 3 : filtrer les jambes}
+Chaque semaine, la stratégie propose une jambe d'achat (devise de plus grand score) et une jambe de vente (plus petit score), sauf si tous les scores sont négatifs. Le \textbf{méta-classifieur} est une régression logistique par côté :
+\begin{equation}
+  \hat p_{\ell}=\sigma\!\left(\beta_0+\beta_1|s_\ell|+\beta_2\,\text{écart}_\ell+\beta_3\,\text{dispersion}_t\right),
+\end{equation}
+où $|s_\ell|$ est la valeur absolue du score de la jambe, l'écart est la distance au score de la deuxième devise du même côté, et la dispersion est l'écart-type des cinq scores. Il est entraîné sur les jambes de la validation, puis réestimé chaque semaine sur toutes les jambes passées ; la jambe est gardée si $\hat p_\ell\ge\tau=0{,}5$, un seuil fixé \emph{a priori}. Une jambe seule paie (achat) ou reçoit (vente) le taux de financement. Ce filtre est \emph{circulaire} : ses variables viennent du signal lui-même. Le \textbf{filtre non circulaire} est le classifieur des grands mouvements d'Ulrich : un réseau à deux têtes (ensemble MLP et GRU) qui estime, à partir des 33 variables, la probabilité que $z_{i,t}$ dépasse un écart-type dans le sens de la jambe. Son seuil garde la même proportion de jambes que le méta-classifieur sur la validation, ce qui sépare la qualité du classement de l'effet du nombre de positions.
+
+\begin{algorithm}[!htb]
+\caption{Fenêtre croissante et méta-labeling (une semaine $t$ de la période évaluée)}
+\label{alg:wf}
+\small
+\begin{algorithmic}[1]
+\Require semaines $1,\dots,t$ ; jambes passées $\mathcal J_{<t}$ (validation et semaines évaluées déjà écoulées)
+\State standardiser $\bm x$ avec les moyennes et écarts-types des semaines $1,\dots,t-1$ seulement
+\State réestimer les modèles du bloc 1 sur les couples $(\bm x_{i,u},r_{i,u+1})$, $u\le t-1$ ; prévoir $\hat r_{i,t+1}$
+\State réestimer le GARCH (ou le HAR) sur les rendements jusqu'à $t$ ; prévoir $\hat\sigma_{i,t+1}$
+\State $s_{i,t}\gets \hat r_{i,t+1}/\hat\sigma_{i,t+1}$ ; jambes : achat $\argmax_i s_{i,t}$, vente $\argmin_i s_{i,t}$
+\For{chaque côté $c\in\{\text{achat},\text{vente}\}$}
+  \State estimer la logistique du côté $c$ sur les jambes de $\mathcal J_{<t}$ de ce côté
+  \State $\hat p\gets$ probabilité de gain de la jambe de $t$ ; la garder si $\hat p\ge\tau$
+\EndFor
+\State rendement de $t+1$ : jambes gardées (financement si une seule) ; ajouter les jambes de $t$ à $\mathcal J$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Évaluation statistique}
+Toutes les statistiques sont fixées dans le pré-enregistrement. \textbf{H1} : $\ROS=1-\sum_{i,t}(r_{i,t+1}-\hat r_{i,t+1})^2/\sum_{i,t}r_{i,t+1}^2$, calculé sur les cinq devises réunies, contre la marche aléatoire (prévision nulle). Le test porte sur l'écart de perte quadratique moyenné chaque semaine sur les cinq devises : Clark-West \citep{clark2007} pour MIXT, dont les modèles emboîtent la prévision nulle ; Diebold-Mariano \citep{diebold1995} avec la correction HLN \citep{harvey1997} pour les autres ; variance de Newey-West \citep{newey1987,newey1994} ; tests unilatéraux ; Holm sur les 4 familles. Un test secondaire porte sur l'\textbf{IC de rang}, la corrélation de Spearman hebdomadaire entre les cinq prévisions et les cinq rendements réalisés. \textbf{H2} : Diebold-Mariano HLN sur l'écart de QLIKE. \textbf{H3} : AUC de chaque côté, testée par 1\,000 permutations des étiquettes avec réestimation complète \citep{ojala2010}. \textbf{H4} : moyenne de l'écart hebdomadaire d'IC entre les deux pertes, erreur type de Newey-West, bilatéral, avec en plus le même signe pour au moins 8 paires de graines sur 10. \textbf{Stratégies} : Sharpe annualisé, intervalle par bootstrap par blocs de 8 semaines \citep{kunsch1989} (2\,000 tirages), écarts appariés (mêmes semaines tirées), placebo de 10\,000 filtres au hasard qui gardent autant de jambes de chaque côté, et Deflated Sharpe \citep{bailey2014} :
+\begin{equation}
+  \text{DSR}=\Phi\!\left(\frac{(\widehat{SR}-SR_0)\sqrt{T-1}}{\sqrt{1-\hat\gamma_3\widehat{SR}+\frac{\hat\gamma_4-1}{4}\widehat{SR}^2}}\right),\quad
+  SR_0=\sqrt{V}\left[(1-\gamma)\Phi^{-1}\!\left(1-\tfrac1N\right)+\gamma\,\Phi^{-1}\!\left(1-\tfrac{1}{Ne}\right)\right],
+\end{equation}
+où $\widehat{SR}$ est le Sharpe hebdomadaire, $T$ le nombre de semaines, $\hat\gamma_3$ et $\hat\gamma_4$ l'asymétrie et l'aplatissement des rendements, $\gamma$ la constante d'Euler et $V$ la variance des Sharpe des $N$ stratégies essayées. $SR_0$ est le Sharpe maximal attendu par hasard parmi $N$ essais. Ici $N=121$ : les 113 stratégies du registre et 8 nouvelles, inscrites avant d'être calculées. Les analyses secondaires (\NbSecondaires{} tests) sont corrigées ensemble par Benjamini-Hochberg.
+
+%=====================================================================
+\section{Expériences et résultats}
+%=====================================================================
+
+\subsection{Ce que le protocole peut détecter \aveugle}
+Avant le test, nous avons mesuré la puissance du protocole sur la validation, de deux façons.
+
+\paragraph{Effet minimal détectable.} Avec 260 semaines, à 5\,\% unilatéral et une puissance de 80\,\%, il faudrait un Sharpe annualisé d'au moins \EMDSharpe{} \citep{lo2002}, une AUC de \EMDAUC{} \citep{hanley1982}, et un $\ROS$ de \EMDRdeux\,\% même pour une prévision « oracle » qui connaît la vraie relation.
+
+\paragraph{Signal planté et cible permutée.} Nous gardons les vraies variables et remplaçons la cible par $\beta\times$\textsc{macd} plus la vraie cible mélangée dans le temps, avec $\beta$ choisi pour que la relation explique 0, 1, 2 ou 5\,\% de la variance. Le pipeline complet est relancé 10 fois par force de signal, avec choix sur la 1re moitié de la validation et évaluation sur la 2e. La figure~\ref{fig:h1}(b) montre deux résultats. Sans signal (cible permutée), le test de H1 ne rejette jamais (\FauxPositifsHun{} rejet sur 40) : le contrôle négatif est réussi. Mais avec un signal de 5\,\%, six fois l'effet minimal d'un oracle, le test du $\ROS$ ne le détecte que \PuissanceRdeuxMixt{} fois sur 10 pour MIXT et presque jamais pour les trois autres familles : estimer des dizaines de paramètres sur quelques centaines de semaines absorbe presque tout le signal ($\ROS$ moyen d'au plus \RdeuxPlanteMax\,\%). Le test sur l'IC de rang, lui, le détecte jusqu'à \PuissanceICReseau{} fois sur 10 : les modèles retrouvent l'\emph{ordre} des devises bien mieux que l'amplitude. C'est pourquoi l'IC est un test secondaire de H1. \textbf{Conséquence :} un non-rejet de H1 sur le test ne peut pas être lu comme une absence de signal.
+
+\subsection{H1 : prévoir le rendement \dejavu}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig3_h1.pdf}
+\caption{(a)~$\ROS$ des quatre familles de H1 sur le test, cinq devises réunies, avec l'intervalle à 95\,\% du bootstrap par blocs. (b)~Contrôle sur la validation : part des 10 tirages où le signal planté est détecté (test unilatéral à 5\,\%), en fonction de sa force ; traits pleins : test du $\ROS$ de H1 ; pointillés : test de l'IC de rang.}
+\label{fig:h1}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\footnotesize
+\input{tables/hypotheses.tex}
+\caption{Tests pré-enregistrés sur le test (260 semaines). Les valeurs $p$ sont unilatérales, sauf pour H4 (bilatérales) ; Holm est appliqué famille par famille. Pour S3 : Sharpe annualisé, intervalle par bootstrap par blocs, Deflated Sharpe ($N=121$) et placebo.}
+\label{tab:hyp}
+\end{table}
+
+Aucune des quatre familles ne bat la marche aléatoire après correction (tableau~\ref{tab:hyp}, figure~\ref{fig:h1}a). Le réseau MLP a le meilleur $\ROS$ des quatre (\RdeuxOSReseau\,\%), devant la forêt réglée (\RdeuxOSForet\,\%) et la moyenne (\RdeuxOSMoy\,\%), mais tous les intervalles contiennent zéro ; la ridge sur le même panel, référence linéaire du réseau, fait même un peu mieux (\RdeuxRidgePanel\,\%). MIXT a un $\ROS$ négatif (\RdeuxOSMixt\,\%) et pourtant la plus petite valeur $p$ (\HunPMixt, \HunHolmMixt{} après Holm). Ce n'est pas une contradiction : le test de Clark-West corrige le bruit d'estimation des modèles emboîtés et peut rejeter même avec un $\ROS$ négatif. Le détail par devise (secondaire) n'est significatif après Benjamini-Hochberg que pour MIXT sur le yen ($\ROS$ de \RdeuxMixtJPY\,\%, $p$ BH $=$ \BHMixtJPY). Le test secondaire sur l'IC va dans le même sens que les contrôles : le réseau a un IC de \ICmoyenReseau{} ($p=\ICpReseau$, \ICHolmReseau{} après Holm), la moyenne \ICmoyenMoy{} et MIXT \ICmoyenMixt, alors que la forêt n'a aucun pouvoir de classement (\ICmoyenForet). Le tableau commun de tous les modèles est en annexe~\ref{ann:precision}.
+
+\subsection{H2 : prévoir la volatilité \dejavu}
+Le HAR a un QLIKE plus faible que le GARCH (\QlikeHAR{} contre \QlikeGARCH), mais l'écart n'est pas significatif ($p=\HdeuxP$, figure~\ref{fig:h2}). Le HAR fait mieux pour quatre devises sur cinq ; le yen est l'exception (\QlikeJPYHAR{} contre \QlikeJPYGARCH). Le classement est le même que sur la validation (\QlikeValidHAR{} contre \QlikeValidGARCH), où le HAR avait été choisi pour la chaîne mise à jour. C'est cohérent avec \citet{hansen2005} : battre nettement le GARCH(1,1) sur le change est difficile.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.55\textwidth]{fig4_h2.pdf}
+\caption{QLIKE moyen des prévisions de volatilité sur le test, par devise et pour les cinq devises réunies (statistique de H2). Plus bas est meilleur.}
+\label{fig:h2}
+\end{figure}
+
+\subsection{H3 : le filtre distingue-t-il les bonnes jambes ? \dejavu}
+Le méta-classifieur a une AUC de \AUCAchat{} pour les achats et \AUCVente{} pour les ventes (figure~\ref{fig:h3}a) ; aucune ne passe le test de permutation après Holm ($p=\AUCHolmAchat$). Les deux restent sous l'effet minimal détectable (\EMDAUC). Ses probabilités sont raisonnablement calibrées (figure~\ref{fig:h3}b, Brier \BrierMeta) : la fréquence de gain suit la probabilité prévue, à l'intérieur d'intervalles larges. Le filtre non circulaire \deverr{} fait mieux pour les achats (AUC \AUCUlrichAchat) et moins bien pour les ventes (\AUCUlrichVente) ; aucun écart avec le méta-classifieur n'est significatif (achats : \EcartAUCAchat, intervalle \EcartAUCAchatIC). Ses probabilités, qui prévoient un grand mouvement et non un gain, sont bien calibrées pour cet événement. Il garde \PartUlrichAchat\,\% des achats et \PartUlrichVente\,\% des ventes, contre \PartMetaAchat\,\% et \PartMetaVente\,\% pour le méta-classifieur.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig5_h3.pdf}
+\caption{(a)~AUC des deux filtres sur les mêmes jambes du test ; tirets : hasard ; pointillés : effet minimal détectable. (b)~Diagramme de fiabilité : probabilités réparties en 5 groupes de taille égale, fréquence observée avec l'intervalle de Wilson à 95\,\%. Pour le méta-classifieur, l'événement est le gain de la jambe ; pour le filtre non circulaire, un grand mouvement dans le sens de la jambe.}
+\label{fig:h3}
+\end{figure}
+
+\subsection{H4 : perte de classement contre erreur quadratique \dejavu}
+À architecture égale, la perte de classement ne change pas significativement l'IC de rang (figure~\ref{fig:h4}a) : l'écart est de \EcartICMLP{} pour le MLP ($p=\EcartICpMLP$) et de \EcartICGRU{} pour le GRU ($p=\EcartICpGRU$), et le signe n'est le même que pour \GrainesMLP{} et \GrainesGRU{} graines sur 10. La figure~\ref{fig:h4}(b) montre surtout l'effet de l'ensemble : un réseau seul a un IC nettement plus faible et très variable d'une graine à l'autre (écart-type de \ICgrainesEtMlpMse{} pour le MLP-MSE), alors que l'ensemble de 10 graines atteint \ICMlpMse. La variance due à l'initialisation est du même ordre que le signal, comme l'avertissent \citet{bouthillier2021}. Les quatre familles d'ensembles ont des IC de \ICGruRang{} à \ICMlpRang, et la ridge sur le même panel \ICRidgePanel{} : la non-linéarité n'apporte pas de gain mesurable sur la référence linéaire.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig6_h4.pdf}
+\caption{(a)~Écart moyen d'IC de rang hebdomadaire entre la perte de classement et l'erreur quadratique, intervalle à 95\,\% de Newey-West ; le texte donne le nombre de graines où l'écart a le même signe. (b)~IC de rang moyen sur le test : réseau seul (moyenne et écart-type sur 10 graines) et ensemble des 10 graines.}
+\label{fig:h4}
+\end{figure}
+
+\subsection{La stratégie complète : ablation et Deflated Sharpe}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig7_ablation.pdf}
+\caption{(a)~Sharpe annualisé des 8 combinaisons de l'ablation (prévision naïve ou MIXT ; sans volatilité ou GARCH ; sans filtre ou méta-classifieur), intervalles par bootstrap par blocs. (b)~Effets principaux et interactions : moyenne des 4 combinaisons avec le bloc moins celle des 4 sans, intervalles par bootstrap apparié.}
+\label{fig:ablation}
+\end{figure}
+
+\paragraph{Ablation \deverr.} La stratégie finale S3 (MIXT + GARCH + filtre) retrouve le Sharpe du projet initial : \SharpeSTrois, intervalle \SharpeSTroisIC{} \dejavu. L'ablation montre d'où il vient (figure~\ref{fig:ablation}, tableau~\ref{tab:strat}). La prévision MIXT n'apporte rien par rapport à la prévision naïve (effet \EffetPrevision, intervalle \EffetPrevisionIC), la division par la volatilité non plus (\EffetVolatilite). Seul le filtre a un effet notable, \EffetFiltre{} (intervalle \EffetFiltreIC, $p=\EffetFiltreP$), sans être significatif. Dans l'escalier pré-enregistré S0 $\to$ S3, aucune marche n'est significative après Holm ; la plus grande est l'ajout du filtre (\MarcheTrois, $p$ Holm $=\MarcheTroisHolm$). Autrement dit, le Sharpe de S3 vient surtout du filtre appliqué à un signal qui, seul, ne prévoit pas mieux que la semaine passée.
+
+\paragraph{Deflated Sharpe et placebo.} Avec les 121 stratégies essayées par l'équipe, le Sharpe maximal attendu par hasard est de \SRzero{} (annualisé), au-dessus de celui de S3 : le Deflated Sharpe n'est que de \DSRSTrois, loin du critère de 0{,}95, et le placebo donne $p=\PlaceboSTrois$. \textbf{La stratégie finale ne passe pas son critère.} La chaîne réseau \deverr{} a le Sharpe le plus élevé (\SharpeReseau{} sans filtre, \SharpeReseauMeta{} avec), mais ses configurations venaient d'études déjà évaluées sur le test, comptées dans $N$ : son Deflated Sharpe (\DSRReseau) reste lui aussi sous 0{,}95. Le filtre non circulaire donne \SharpeUlrich{} ; l'écart avec le méta-classifieur (\EcartSharpeFiltres, intervalle \EcartSharpeFiltresIC) n'est pas significatif.
+
+\begin{table}[!htb]
+\centering\footnotesize
+\input{tables/strategies.tex}
+\caption{Stratégies sur le test. En haut, les 8 combinaisons de l'ablation ; en bas, les chaînes secondaires. Sharpe annualisé, intervalle par bootstrap par blocs de 8 semaines, Deflated Sharpe avec $N=121$ et part des semaines où une position est prise.}
+\label{tab:strat}
+\end{table}
+
+\subsection{Robustesse \deverr}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig8_robustesse.pdf}
+\caption{Courbe de spécification sur le test : chaque ligne est une variante de la liste fermée pré-enregistrée, avec l'intervalle à 95\,\%. Tirets : version de base. Orange : les 11 variables de taux décalées d'une semaine. Les blocs de bootstrap de 4 et 16 semaines ne changent que les intervalles et ne sont pas montrés.}
+\label{fig:rob}
+\end{figure}
+
+La figure~\ref{fig:rob} montre les sept analyses de la liste fermée. Trois résultats ressortent.
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Les variables de taux portent une grande partie du résultat.} Décaler d'une semaine les variables dérivées des taux d'intérêt, dont la valeur du jeudi est souvent publiée le lendemain, fait passer le Sharpe de S3 de \SharpeSTrois{} à \SharpeSTroisTaux{} et celui de la chaîne réseau de \SharpeReseau{} à \SharpeReseauTaux. L'écart apparié de $\ROS$ (descriptif, sans test) est de \EcartTauxForet{} points pour la forêt (intervalle \EcartTauxForetIC) et de \EcartTauxReseau{} pour le réseau (\EcartTauxReseauIC) ; ces deux intervalles excluent zéro, contrairement à la validation (forêt : \EcartTauxForetValid, \EcartTauxForetValidIC). Deux lectures restent possibles : une information qui n'était pas vraiment disponible le jeudi, ou une information réelle que le décalage détruit. Nous ne pouvons pas trancher, et c'est la principale limite de l'étude.
+  \item \textbf{Instabilité selon l'univers et la période.} Selon la devise retirée, le Sharpe de S3 va de \SharpeSTroisDeviseMin{} à \SharpeSTroisDeviseMax. Il est de \SharpeSTroisMoitieUn{} sur la 1re moitié du test et de \SharpeSTroisMoitieDeux{} sur la 2e, alors que la validation montrait l'inverse.
+  \item \textbf{Sensibilité au seuil.} Avec $\tau$ de 0{,}45 à 0{,}55, le Sharpe de S3 va de \SharpeSTroisTauMin{} à \SharpeSTroisTauMax. Avec les \NVariantes{} stratégies qui incluent les variantes, son Deflated Sharpe est de \DSRSTroisVariantes.
+\end{enumerate}
+
+\paragraph{Reproductibilité.} Un seul point d'entrée (\texttt{run\_all.py}) refait toutes les expériences à partir des données figées, dans des clones propres du dépôt, et compare chaque fichier produit à celui du dépôt ; le script final y est relancé à partir du commit gelé. Le code est écrit en Python avec NumPy, SciPy, pandas, scikit-learn, PyTorch et Matplotlib \citep{harris2020,virtanen2020,mckinney2010,pedregosa2011,paszke2019,hunter2007}. Le GARCH estimé en un seul passage sur validation et test s'écarte de celui du projet initial d'au plus \GarchEcartMax{} en valeur relative.
+
+%=====================================================================
+\section{Discussion et limites}
+%=====================================================================
+
+\paragraph{Ce que l'étude montre.} (1)~À l'horizon hebdomadaire, aucun bloc ne bat sa référence de façon significative, ce qui est cohérent avec \citet{meese1983} et \citet{rossi2013}. Les contrôles montrent pourquoi ce résultat négatif est peu informatif : même un signal planté de 5\,\% est rarement détecté par le $\ROS$. (2)~Les modèles captent mieux l'ordre des devises que l'amplitude des rendements : les IC de rang sont positifs pour trois familles sur quatre, et le test sur l'IC est plus puissant. Évaluer par l'erreur quadratique un modèle utilisé pour classer est donc mal aligné sur la décision. Pourtant, entraîner directement avec une perte de classement (H4) n'a pas changé l'IC de façon mesurable. (3)~Les réseaux utiles sont des ensembles : un réseau seul est presque aussi variable que le signal. La non-linéarité n'apporte rien de mesurable sur une ridge qui dispose des mêmes entrées, comme l'observent \citet{gu2020} et \citet{filippou2020} sur des données mensuelles. (4)~Le Sharpe de la stratégie vient surtout d'un filtre circulaire dont l'AUC n'est pas significative, appliqué à un signal qui ne prévoit pas : c'est la configuration où un Sharpe élevé peut être dû au hasard, ce que confirment le Deflated Sharpe et le placebo.
+
+\paragraph{Limites.} (i)~\textbf{Le test avait déjà été vu.} Le protocole empêche toute nouvelle décision fondée sur le test, mais ne peut pas effacer les décisions passées : les hypothèses sont pré-enregistrées après coup, et le Deflated Sharpe ne corrige que les essais enregistrés. (ii)~\textbf{Le risque de fuite des variables de taux} n'est pas résolu ; il faudrait l'heure exacte de publication de chaque série. (iii)~\textbf{Faible puissance} : 260 semaines ne permettent de détecter qu'un Sharpe d'environ \EMDSharpe{} ou une AUC de \EMDAUC. (iv)~\textbf{Une seule période de validation}, qui diffère beaucoup du test : la répétition générale sur la validation donnait un Sharpe de \SharpeSTroisValid{} pour S3, et les sous-périodes changent le signe des résultats \citep{cawley2010}. (v)~Cinq devises seulement, ce qui limite à la fois les données et l'intérêt d'un classement.
+
+%=====================================================================
+\section{Conclusion et travaux futurs}
+%=====================================================================
+
+Nous avons évalué, bloc par bloc et selon un protocole pré-enregistré avec un test lancé une seule fois, une stratégie hebdomadaire qui combine prévision du rendement, prévision de la volatilité et filtre de classification. La réponse à notre question est négative : aucun bloc ne bat sa référence après correction, le filtre porte l'essentiel d'un Sharpe qui ne survit pas au Deflated Sharpe, et une partie du résultat dépend de variables de taux dont la disponibilité est douteuse. Les contrôles sur signal planté montrent toutefois que le protocole est peu puissant pour la précision et plus sensible au classement.
+
+Trois prolongements en découlent : (1)~une \emph{évaluation prospective} sur des semaines postérieures à août 2026, le seul vrai test hors échantillon possible maintenant ; (2)~vérifier l'heure de publication de chaque série de taux et refaire les modèles sans ambiguïté de disponibilité ; (3)~des objectifs alignés sur la décision avec plus de devises, par exemple un classement par attention entre devises \citep{poh2021}, évalué d'abord par l'IC de rang, plus puissant que le $\ROS$.
+
+\bibliographystyle{apacite}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\section{Tableau commun de précision \dejavu}
+\label{ann:precision}
+
+\begin{table}[H]
+\centering\footnotesize
+\input{tables/precision.tex}
+\caption{Tous les modèles de prévision sur le test, mêmes semaines et même protocole. $\ROS$ contre la marche aléatoire (cinq devises réunies) avec l'intervalle par bootstrap par blocs ; test unilatéral (CW : Clark-West ; DM : Diebold-Mariano HLN) ; IC de rang moyen et sa statistique $t$ de Newey-West. Les réseaux à perte de classement n'ont pas d'échelle, donc pas de $\ROS$.}
+\end{table}
+
+\section{Figures complémentaires}
+\label{ann:figures}
+
+Ces figures complètent le texte. Les quatre premières viennent de la validation (\aveugle), la cinquième de l'exécution finale (\deverr) ; les autres reprennent des analyses des études préliminaires sur le test (\dejavu).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{annexe_grilles.pdf}
+\caption{Équité du réglage \aveugle : performance de validation de chaque réglage de la grille de chaque modèle (nombre de réglages entre parenthèses). (a)~IC de rang moyen des réseaux (ensembles de 5 graines) ; (b)~gain de log-loss du classifieur des grands mouvements ; (c)~$R^2$ de validation des 12 réglages de la forêt et des 3 schémas de validation croisée de $\lambda$. Aucun modèle n'a gagné par un budget de réglage plus grand.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{annexe_stabilite_mixt.pdf}
+\caption{Stabilité du choix de MIXT \aveugle : fréquence (\%) à laquelle chaque modèle serait choisi pour chaque devise sur 2\,000 rééchantillonnages par blocs de 8 semaines de la validation ($\blacklozenge$ : choix retenu). Le choix par devise est instable, ce qui explique en partie le $\ROS$ négatif de MIXT.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{annexe_importance.pdf}
+\caption{Importance par permutation des variables de la forêt réglée sur la validation \aveugle : baisse du $R^2$ quand une variable est mélangée (30 répétitions, intervalle à 95\,\%).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{annexe_robustesse_validation.pdf}
+\caption{Courbe de spécification de la répétition générale sur la validation \aveugle{} (choix sur la 1re moitié, évaluation sur la 2e, 177 semaines), à comparer à la figure~\ref{fig:rob} sur le test. Les taux décalés baissaient déjà le $\ROS$ des quatre familles.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{annexe_escalier.pdf}
+\caption{Escalier pré-enregistré de la stratégie sur le test \deverr : S0 (prévision naïve), S1 (+ MIXT), S2 (+ GARCH), S3 (+ méta-classifieur), avec les intervalles à 95\,\%.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{annexe_valeur_cumulee.pdf}
+\caption{Rendement cumulé des marches de l'ablation sur le test, étude préliminaire (\dejavu). A0 : naïf ; A1 : prévision MIXT ; A2 : divisée par le GARCH ; A3 : avec le méta-classifieur ; en pointillés, la chaîne mise à jour (moyenne + HAR). L'essentiel de l'écart se forme en 2022--2023.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{annexe_risque_couverture.pdf}
+\caption{Courbes risque-couverture du méta-classifieur (\dejavu) : taux d'erreur (A) et rendement moyen (B) des jambes gardées selon la part gardée, en les triant par la probabilité du méta-classifieur ou par la seule force du signal $|\hat s|$. Le classifieur ne fait pas mieux que la force du signal : il réordonne surtout l'information du signal lui-même.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{annexe_vol_eurusd.pdf}
+\caption{Exemple de prévisions de volatilité hebdomadaire (EUR/USD) : GARCH(1,1), HAR et volatilité réalisée (\dejavu).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{annexe_lstm.pdf}
+\caption{Réseau récurrent LSTM à 5 sorties (une par devise) contre une ridge réestimée à la même fréquence (toutes les 52 semaines), $\ROS$ de test par devise (\dejavu). Étude préliminaire demandée en rencontre ; le LSTM n'est pas meilleur, et le GRU d'Ulrich l'a remplacé dans le projet final.}
+\end{figure}
+
+\section{Liste de contrôle de reproductibilité \citep{pineau2021}}
+\label{ann:pineau}
+
+\begin{footnotesize}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{6.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Élément & Où le trouver \\
+\midrule
+Description claire du cadre mathématique, de l'algorithme et du modèle & sections 4.1 à 4.4, tableau~\ref{tab:blocs}, algorithme~\ref{alg:wf} \\
+Hypothèses et critères fixés d'avance & section 1 ; \texttt{docs/PREENREGISTREMENT.md} (commit antérieur aux calculs) \\
+Données : source, période, prétraitement, découpage & section 3 ; \texttt{Data/README.md} ; fiche des variables (\texttt{docs/AUDIT\_FUITES.md}) \\
+Données figées et téléchargeables & \texttt{Data/} dans le dépôt \\
+Code d'entraînement et d'évaluation & \texttt{Code/experiments/} ; point d'entrée unique \texttt{run\_all.py} \\
+Hyperparamètres : grilles, critère et méthode de sélection & section 4 ; grilles complètes dans \texttt{experiments/E12\_test\_final/} \\
+Nombre d'exécutions et graines & 10 graines (forêt, réseaux), bootstrap graine 123 ; écarts entre graines (figure~\ref{fig:h4}) \\
+Mesures d'incertitude & intervalles à 95\,\% par bootstrap par blocs, Newey-West, permutations \\
+Tests statistiques et correction pour tests multiples & section 4.5 : Holm (principal), Benjamini-Hochberg (secondaire), Deflated Sharpe \\
+Nombre d'essais et sélection de modèles & registre des 121 stratégies (\texttt{experiments/E8\_registre/}) \\
+Environnement de calcul et durées & \texttt{requirements-lock.txt} ; \texttt{environment.json} de chaque expérience \\
+Reproduction complète & \texttt{run\_all.py} dans des clones propres, comparaison fichier par fichier \\
+Résultats négatifs rapportés & toutes les hypothèses et les 7 analyses de robustesse \\
+\bottomrule
+\end{tabularx}
+\end{footnotesize}
+
+\end{document}

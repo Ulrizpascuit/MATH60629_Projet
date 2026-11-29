@@ -58,3 +58,11 @@ def test_fichiers_resultats_excluent_le_test_final_et_le_code():
     assert f and not any(x.startswith(("experiments/E12_test_final/", "experiments/logs/")) for x in f)
     assert not any(x.endswith(".py") for x in f)
     assert "experiments/E10_repetition/verification.json" in f
+
+
+def test_ordre_des_etapes():
+    """Les figures du journal avant E7 (qui copie fig01) ; E5 avant E4 (qui lit E5_lstm/resume.csv)."""
+    noms = [n for n, _ in ra.ETAPES]
+    assert noms.index("Figures du journal") < noms.index("E7")
+    assert noms.index("E5") < noms.index("E4")
+
