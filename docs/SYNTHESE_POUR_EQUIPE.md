@@ -13,8 +13,9 @@ chaque résultat, la littérature) est dans [`JOURNAL_PROJET.md`](JOURNAL_PROJET
 **État au moment du push :**
 - ☑ test final lancé une fois, résultats dans `experiments/E12_test_final/` ;
 - ☑ test final relancé au commit de gel dans un clone propre : 35 fichiers sur 35 identiques ;
-- ◐ reproduction complète du reste (E0 à E11) depuis un clone propre : en cours, résultat ajouté ce soir
-  par un second push sur la même branche (section 10) ;
+- ◐ **reproduction complète du reste (E0 à E11) depuis un clone propre : encore en cours ; résultat
+  ajouté ce soir par un second push sur la même branche. Vous pouvez commencer sans l'attendre
+  (section 10)** ;
 - ☑ brouillon de rapport complet dans `rapport/` (section 9).
 
 ---
@@ -165,7 +166,33 @@ comptent pas dans les 13 pages. Si vous reprenez des chiffres du brouillon, pren
 `verifier_chiffres.py` contrôle qu'aucun chiffre n'est tapé à la main. Compiler : `tectonic main.tex`
 dans `rapport/` (ou pdfLaTeX avec BibTeX).
 
-## 10. Reproduire
+## 10. La reproduction en cours (E13) : à quoi elle sert
+
+> **⚠ Une dernière exécution tourne encore au moment de ce push.** Son résultat sera poussé ce soir sur
+> cette même branche. Vous pouvez commencer la présentation et l'affiche dès maintenant ; ce soir,
+> vérifiez la mise à jour au cas où il faudrait ajuster quelque chose.
+
+**Ce que c'est.** On refait tout le projet de zéro, dans une copie vierge du dépôt, à partir des seules
+données figées et du code : chaque fichier de résultats est d'abord effacé, puis régénéré par les
+scripts, et comparé, fichier par fichier, à celui qui est dans le dépôt. Le test final est aussi relancé
+à partir du code tel qu'il était au moment du gel (commit 63c6d82).
+
+**À quoi ça sert.** À montrer que les résultats viennent bien du code et des données du dépôt, et de rien
+d'autre : pas d'un fichier oublié, d'une étape faite à la main ou d'un ordre d'exécution chanceux. C'est
+la reproductibilité que demandent le barème (« conception et exécution de l'étude ») et la liste de
+contrôle de Pineau et al. (2021). Elle a déjà servi : le premier passage a révélé deux erreurs dans
+l'ordre des étapes du script de reproduction, sans effet sur les résultats officiels, et les a fait
+corriger (journal, phase 6.1).
+
+**Ce qu'elle ne fait pas.** Ce n'est pas une nouvelle évaluation sur le test. Les résultats officiels
+restent ceux de l'exécution unique du 29 novembre (`experiments/E12_test_final/`) ; si un écart
+apparaît, il sera rapporté et expliqué, jamais substitué (DF-32).
+
+**Pour l'affiche ou la présentation**, si vous voulez le mentionner, sans donner de résultat :
+« Reproductibilité : tout le projet est refait automatiquement depuis une copie vierge du dépôt
+(`run_all.py`), et chaque fichier régénéré est comparé à celui du dépôt. »
+
+## 11. Reproduire
 
 ```bash
 .venv/bin/python run_all.py --dossier <dossier neuf> [--sans-test | --gel-existant <dossier>]
@@ -175,9 +202,9 @@ dans `rapport/` (ou pdfLaTeX avec BibTeX).
 d'Ulrich, les contrôles du script final et les chiffres du rapport, relance le test final au commit de
 gel, puis compare chaque fichier régénéré à celui du dépôt. Durée : environ 11 h sur un Mac (3 h pour le
 test final, 3 h pour les contrôles E9). Le premier passage a révélé deux erreurs d'ordre dans les étapes
-(journal, phase 6.1), corrigées ; le second est en cours au moment de ce push.
+(journal, phase 6.1), corrigées ; le second est en cours au moment de ce push (section 10).
 
-## 11. Ce qui reste à faire
+## 12. Ce qui reste à faire
 
 - **Anis (ce soir) :** résultat de la reproduction complète dans le journal, la ligne E13 et le rapport,
   puis second push sur cette branche.

@@ -11,6 +11,10 @@ ont été pré-enregistrées, puis le test a été lancé une seule fois (29 nov
 **Pour commencer : [`docs/SYNTHESE_POUR_EQUIPE.md`](docs/SYNTHESE_POUR_EQUIPE.md)**, qui résume la
 question, le protocole, les résultats, et dit où se trouve chaque chose.
 
+> **29 novembre 2026 :** une dernière exécution de reproduction (`run_all.py`) tourne encore ; son
+> résultat sera poussé le soir même sur cette branche. Elle ne change pas les résultats officiels du
+> test final (synthèse, section 10).
+
 | Dossier ou fichier | Contenu |
 |---|---|
 | `docs/` | synthèse, pré-enregistrement, registre des décisions, audit des fuites, journal complet |
